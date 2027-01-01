@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#6B4E71">
 <title>★ Glow Points | Amanda Dech, FNP-C</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="upgrade.css?v=glow-balance-20270101">
+<link rel="stylesheet" href="upgrade.css?v=glow-redeem-20270101">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=Inter:wght@300;400;600;700;800&display=swap');
 body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bottom:72px!important}
@@ -58,6 +58,12 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
 .gp-custom-row{display:flex;gap:10px;margin-top:12px}
 .gp-custom-row input{flex:1}
 .gp-custom-row button{flex:0 0 auto;width:auto;margin-top:0;padding:12px 22px}
+.gp-reward-code{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;letter-spacing:.06em;color:#9d1c64}
+.gp-status{display:inline-block;font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+.gp-status.active{background:#eef7f0;color:#1e5c38}
+.gp-status.used{background:#f0e6f3;color:#7a6784}
+.gp-status.expired{background:#fbeeee;color:#b03a3a}
+.gp-btn[disabled]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -149,6 +155,19 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
             </div>
         </div>
 
+
+        <div class="gp-card">
+            <span class="gp-test">Test mode — reward codes are being tested, not live yet</span>
+            <h2>Use my points</h2>
+            <p class="gp-small">Trade points for money off spa services: <strong>100 points = $10 off</strong>. Tap Redeem and you'll get a reward code to show at the office. Codes expire 90 days after you create them, so redeem when you're ready to use one.</p>
+            <label for="gp-redeem-amount">How many points?</label>
+            <select id="gp-redeem-amount"></select>
+            <button type="button" class="gp-btn gold" id="gp-redeem-btn">Redeem points ★</button>
+            <p class="gp-msg" id="gp-redeem-msg" role="status"></p>
+            <h2 style="margin-top:22px;font-size:21px">My rewards</h2>
+            <div id="gp-rewards"><p class="gp-empty">Loading…</p></div>
+        </div>
+
         <div class="gp-card">
             <span class="gp-test">Test mode — adding money online is being tested, not live yet</span>
             <h2>My Balance</h2>
@@ -194,7 +213,7 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
         <h2>How Glow Points work</h2>
         <div class="gp-grid">
             <div class="gp-tile"><h3>★ Earn</h3><p>1 point per $1 spent · 50 points for signing up · 100 points when a friend you refer books · double points in your birthday month.</p></div>
-            <div class="gp-tile"><h3>★ Redeem</h3><p>100 points = $10 off spa services. Just mention your points at checkout.</p></div>
+            <div class="gp-tile"><h3>★ Redeem</h3><p>100 points = $10 off spa services. Tap <strong>Use my points</strong> in your account to get a reward code, then show it at the office.</p></div>
             <div class="gp-tile"><h3>★ Level up</h3><p><strong>Glow</strong> to start · <strong>Radiant</strong> at 500 points earned (early access to specials) · <strong>Elite</strong> at 1,500 (member pricing + a free birthday add-on).</p></div>
         </div>
     </section>
@@ -381,7 +400,8 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
                     request("/rest/v1/prepaid_packages?member_id=eq." + mid + "&select=name,total_sessions,used_sessions,expires_at&order=created_at.desc", { headers: headers(true) }),
                     request("/rest/v1/member_specials?select=title,description,ends_at&order=created_at.desc", { headers: headers(true) }),
                     request("/rest/v1/balance_ledger?member_id=eq." + mid + "&select=amount_cents,note,created_at&order=created_at.desc&limit=50", { headers: headers(true) }),
-                    request("/rest/v1/balance_requests?member_id=eq." + mid + "&status=eq.pending&select=amount_cents,created_at&order=created_at.desc", { headers: headers(true) })
+                    request("/rest/v1/balance_requests?member_id=eq." + mid + "&status=eq.pending&select=amount_cents,created_at&order=created_at.desc", { headers: headers(true) }),
+                    request("/rest/v1/reward_codes?member_id=eq." + mid + "&select=code,points_spent,value_cents,status,expires_at,used_at,created_at&order=created_at.desc&limit=50", { headers: headers(true) })
                 ]).then(function (results) {
                     renderList($("gp-history"), results[0], "No points yet — your welcome bonus will appear here.", function (row) {
                         var li = el("li");
@@ -413,6 +433,7 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
                         return li;
                     });
                     var pending = results[4] || [];
+                    renderRewards(member, results[5] || []);
                     $("gp-balance-pending").textContent = pending.length
                         ? "Pending: " + pending.map(function (r) { return money(r.amount_cents) + " add-money request awaiting confirmation (test mode)"; }).join("; ") + "."
                         : "";
@@ -517,6 +538,83 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
             }
         });
     }
+
+
+    function effectiveStatus(row) {
+        if (row.status === "active" && new Date(row.expires_at) <= new Date()) return "expired";
+        return row.status;
+    }
+
+    function renderRewards(member, codes) {
+        var select = $("gp-redeem-amount");
+        var btn = $("gp-redeem-btn");
+        select.replaceChildren();
+        var max = Math.floor((member.points_balance || 0) / 100) * 100;
+        if (max < 100) {
+            var opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "You need 100 points to redeem — you have " + member.points_balance;
+            select.appendChild(opt);
+            select.disabled = true;
+            btn.disabled = true;
+        } else {
+            select.disabled = false;
+            btn.disabled = false;
+            for (var pts = 100; pts <= max; pts += 100) {
+                var o = document.createElement("option");
+                o.value = String(pts);
+                o.textContent = pts + " points = " + money(pts * 10) + " off";
+                select.appendChild(o);
+            }
+        }
+        renderList($("gp-rewards"), codes, "No reward codes yet — redeem 100 points above to get your first $10 off.", function (row) {
+            var status = effectiveStatus(row);
+            var li = el("li");
+            var left = el("span");
+            left.appendChild(el("span", "gp-reward-code", row.code));
+            left.appendChild(document.createElement("br"));
+            left.appendChild(el("span", "gp-small",
+                money(row.value_cents) + " off spa services · " + row.points_spent + " pts · " +
+                (status === "used" && row.used_at
+                    ? "used " + new Date(row.used_at).toLocaleDateString()
+                    : "expires " + new Date(row.expires_at).toLocaleDateString())));
+            var right = el("span", "gp-status " + status, status);
+            li.append(left, right);
+            return li;
+        });
+    }
+
+    $("gp-redeem-btn").addEventListener("click", function () {
+        var redeemMsg = $("gp-redeem-msg");
+        var pts = parseInt($("gp-redeem-amount").value, 10);
+        if (!session || !session.access_token) {
+            redeemMsg.textContent = "Sign in first (top of this page), then redeem.";
+            return;
+        }
+        if (!pts || pts < 100 || pts % 100 !== 0) {
+            redeemMsg.textContent = "Pick how many points to redeem — 100 points = $10 off.";
+            return;
+        }
+        if (!confirm("Redeem " + pts + " points for " + money(pts * 10) + " off spa services?\n\nYour points come off right away and you get a reward code that expires in 90 days. (Test mode)")) return;
+        var btn = $("gp-redeem-btn");
+        btn.disabled = true;
+        redeemMsg.textContent = "Creating your reward code…";
+        request("/rest/v1/rpc/redeem_points", {
+            method: "POST",
+            headers: Object.assign(headers(true), { "Content-Type": "application/json" }),
+            body: JSON.stringify({ p_points: pts })
+        }).then(function (result) {
+            return loadAccount().then(function () {
+                $("gp-redeem-msg").textContent = "★ Your reward code is " + result.code + " — " + money(result.value_cents) +
+                    " off spa services, expires " + new Date(result.expires_at).toLocaleDateString() +
+                    ". Show it at the office. You have " + result.points_balance + " points left. (Test mode)";
+                $("gp-rewards").scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+        }).catch(function (err) {
+            btn.disabled = false;
+            redeemMsg.textContent = err.message;
+        });
+    });
 
     function addMoney(amountDollars, linkKey) {
         var balanceMsg = $("gp-balance-msg");
@@ -652,6 +750,6 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
 })();
 </script>
 <script src="preview-store.js?v=photo-sync-20261026"></script>
-<script src="site-data.js?v=glow-balance-20270101"></script>
+<script src="site-data.js?v=glow-redeem-20270101"></script>
 </body>
 </html>
