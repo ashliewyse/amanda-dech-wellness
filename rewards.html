@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#6B4E71">
 <title>★ Glow Points | Amanda Dech, FNP-C</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="upgrade.css?v=glow-points-20270101">
+<link rel="stylesheet" href="upgrade.css?v=glow-join-20270101">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=Inter:wght@300;400;600;700;800&display=swap');
 body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bottom:72px!important}
@@ -47,6 +47,10 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
 .gp-minus{color:#b03a3a;font-weight:800;white-space:nowrap}
 .gp-empty{color:#8a7595;font-size:14px;padding:8px 0}
 .gp-signout{background:none;border:0;color:#6B4E71;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.gp-test{display:inline-block;background:#9d1c64;color:#fff;font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+.gp-confirm{background:#eef7f0;border:1px solid #bfe0cc;color:#1e5c38;border-radius:16px;padding:16px 18px;margin-top:22px;font-size:15px;line-height:1.6}
+.gp-join{margin-top:14px}
+.gp-join[disabled]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -90,6 +94,8 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
         <h1>★ Glow Points</h1>
         <p>Your free rewards account with Amanda Dech. Earn <strong>1 point for every $1</strong> you spend, get <strong>50 points</strong> just for signing up, and trade <strong>100 points for $10 off</strong> spa services. A membership is an optional upgrade — your points are yours either way.</p>
     </section>
+
+    <div class="gp-confirm" id="gp-join-confirm" role="status" hidden></div>
 
     <section class="gp-card" id="gp-auth">
         <div class="gp-tabs" role="tablist">
@@ -161,7 +167,8 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
         </div>
     </section>
 
-    <section class="gp-card">
+    <section class="gp-card" id="gp-memberships">
+        <span class="gp-test">Test mode — online joining is being tested, not live yet</span>
         <h2>Optional memberships</h2>
         <p class="gp-small">Glow Points are free for everyone — a membership is only an upgrade if you want more. Your free account and points stay yours with or without one.</p>
         <div class="gp-grid">
@@ -169,14 +176,17 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
                 <h3>Glow Membership</h3>
                 <div class="price">$99<span style="font-size:15px">/month</span></div>
                 <p>Monthly service credit · 10% off spa services · double Glow Points · free birthday add-on · unused credit rolls over one month.</p>
+                <button type="button" class="gp-btn gold gp-join" data-join-tier="glow">Join Glow online — $99/month</button>
             </div>
             <div class="gp-tile">
                 <h3>Elite Membership</h3>
                 <div class="price">$179<span style="font-size:15px">/month</span></div>
                 <p>Bigger monthly service credit · 15% off spa services · double Glow Points · priority booking.</p>
+                <button type="button" class="gp-btn gp-join" data-join-tier="elite">Join Elite online — $179/month</button>
             </div>
         </div>
-        <p class="gp-small" style="margin-top:14px">Want to join, or just curious? <a href="tel:2194196311" style="color:#6B4E71;font-weight:700">Call the office</a> and ask us — we'll set it up with you in person.</p>
+        <p class="gp-msg" id="gp-join-msg" role="status"></p>
+        <p class="gp-small" style="margin-top:14px">Joining online is in <strong>test mode</strong> while we set it up — no real memberships are being sold yet. Prefer to talk first? <a href="tel:2194196311" style="color:#6B4E71;font-weight:700">Call the office</a> and ask us — we'll set it up with you in person.</p>
     </section>
 
     <p class="gp-small" style="text-align:center;margin-top:22px">Glow Points accounts hold points, packages, and specials only — never medical information.<br><a href="index.html" style="color:#6B4E71;font-weight:700">← Back to home</a></p>
@@ -192,9 +202,19 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
 <script>
 (function () {
     "use strict";
+    // TEST MODE membership checkout. Paste the Square payment/subscription
+    // links here when they exist (Glow $99/mo, Elite $179/mo). While a link
+    // is empty, its Join button shows a friendly "opening soon" message.
+    // Set each Square link's confirmation redirect to:
+    //   rewards.html?membership=glow&status=success   (or membership=elite)
+    var MEMBERSHIP_CHECKOUT_LINKS = {
+        glow: "",
+        elite: ""
+    };
     var cfg = window.AMANDA_SITE_CONFIG;
     var mode = "signin";
     var session = null;
+    var currentMember = null;
     try { session = JSON.parse(sessionStorage.getItem("glowPointsSession") || "null"); } catch (e) {}
 
     var $ = function (id) { return document.getElementById(id); };
@@ -288,6 +308,7 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
     function loadAccount() {
         return request("/auth/v1/user", { headers: headers(true) }).then(function (user) {
             return ensureMember(user).then(function (member) {
+                currentMember = member;
                 $("gp-auth").hidden = true;
                 $("gp-account").hidden = false;
                 $("gp-hello").textContent = "Hi, " + member.display_name + " — your Glow Points";
@@ -333,10 +354,86 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
                             el("span", "gp-small", sp.ends_at ? "thru " + new Date(sp.ends_at).toLocaleDateString() : ""));
                         return li;
                     });
+                }).then(function () {
+                    return handleMembershipReturn(member);
                 });
             });
         });
     }
+
+    var TIER_LABELS = { glow: "Glow Membership ($99/month)", elite: "Elite Membership ($179/month)" };
+
+    function showJoinConfirm(text) {
+        var box = $("gp-join-confirm");
+        box.textContent = text;
+        box.hidden = false;
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Returning from Square checkout: ?membership=glow|elite&status=success
+    // Stash it first so it survives a sign-in, then record a pending
+    // membership request for Amanda to activate after confirming payment.
+    (function captureMembershipReturn() {
+        var params = new URLSearchParams(location.search);
+        var tier = params.get("membership");
+        if ((tier === "glow" || tier === "elite") && params.get("status") === "success") {
+            sessionStorage.setItem("glowPointsMembershipReturn", tier);
+            history.replaceState(null, "", location.pathname);
+            if (!session || !session.access_token) {
+                showJoinConfirm("★ Thank you! (Test mode) Sign in to your free Glow Points account below and we'll finish setting up your " + TIER_LABELS[tier] + ".");
+            }
+        }
+    })();
+
+    function handleMembershipReturn(member) {
+        var tier = sessionStorage.getItem("glowPointsMembershipReturn");
+        if (tier !== "glow" && tier !== "elite") return Promise.resolve();
+        sessionStorage.removeItem("glowPointsMembershipReturn");
+        if (member.membership_tier === tier) {
+            showJoinConfirm("★ You're all set — your " + TIER_LABELS[tier] + " is already active. (Test mode)");
+            return Promise.resolve();
+        }
+        var q = "/rest/v1/membership_requests?member_id=eq." + encodeURIComponent(member.id) +
+            "&tier=eq." + tier + "&status=eq.pending&select=id";
+        return request(q, { headers: headers(true) }).then(function (existing) {
+            if (existing && existing.length) {
+                showJoinConfirm("★ We already have your " + TIER_LABELS[tier] + " request — it's pending activation. We'll confirm once payment is verified. (Test mode)");
+                return null;
+            }
+            return request("/rest/v1/membership_requests", {
+                method: "POST",
+                headers: Object.assign(headers(true), { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                body: JSON.stringify({ member_id: member.id, tier: tier, status: "pending" })
+            }).then(function () {
+                showJoinConfirm("★ Thank you for joining! Your " + TIER_LABELS[tier] + " request is in — it shows as pending until we confirm your payment and activate it. (Test mode: no real membership has been sold yet.)");
+            });
+        }).catch(function (err) {
+            showJoinConfirm("We couldn't record your membership request (" + err.message + "). Please call the office at (219) 419-6311 and we'll sort it out.");
+        });
+    }
+
+    document.querySelectorAll("[data-join-tier]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var tier = btn.getAttribute("data-join-tier");
+            var joinMsg = $("gp-join-msg");
+            if (!session || !session.access_token) {
+                joinMsg.textContent = "Sign in to your free Glow Points account first (top of this page), then tap Join — that way your membership lands on your account.";
+                $("gp-auth").scrollIntoView({ behavior: "smooth", block: "center" });
+                return;
+            }
+            if (currentMember && currentMember.membership_tier === tier) {
+                joinMsg.textContent = "Your " + TIER_LABELS[tier] + " is already active. ★";
+                return;
+            }
+            var link = MEMBERSHIP_CHECKOUT_LINKS[tier];
+            if (!link) {
+                joinMsg.textContent = "Online checkout for the " + TIER_LABELS[tier] + " is opening soon — we're still testing it. Call the office at (219) 419-6311 and we'll set you up in person.";
+                return;
+            }
+            joinMsg.textContent = "Taking you to secure Square checkout (test mode)…";
+            location.href = link;
+        });
+    });
 
     $("gp-form").addEventListener("submit", function (event) {
         event.preventDefault();
@@ -404,6 +501,6 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
 })();
 </script>
 <script src="preview-store.js?v=photo-sync-20261026"></script>
-<script src="site-data.js?v=glow-points-20270101"></script>
+<script src="site-data.js?v=glow-join-20270101"></script>
 </body>
 </html>
