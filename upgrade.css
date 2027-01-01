@@ -567,3 +567,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
     .ad-ticker-fixed { bottom: 64px; height: 38px; }
     body { padding-bottom: 102px !important; }
 }
+
+/* Page content must clear the fixed testimonial ticker at the bottom */
+body { padding-bottom: 64px; }
+@media (max-width: 640px) {
+    body { padding-bottom: 118px !important; }
+}
