@@ -153,6 +153,12 @@
         document.body.style.paddingBottom = "46px";
     }
     ensureTestimonialTicker();
+    // Logo always goes to Choose Your Care Path
+    document.querySelectorAll(".ad-brand-wrap").forEach((brand) => {
+        if (brand.tagName === "A") { brand.href = "care-path.html"; }
+        else { brand.style.cursor = "pointer"; brand.addEventListener("click", () => { location.href = "care-path.html"; }); }
+    });
+
     // Add Leave a Review to every menu
     document.querySelectorAll(".ad-header-links, .ad-mobile-menu-links").forEach((menu) => {
         if (menu.querySelector('a[href="reviews.html"]')) return;
