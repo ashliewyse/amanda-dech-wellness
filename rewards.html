@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Glow Points — Amanda Dech's free rewards program. Earn points, track prepaid packages, and see member specials. No membership needed.">
+<meta name="theme-color" content="#6B4E71">
+<title>★ Glow Points | Amanda Dech, FNP-C</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="upgrade.css?v=glow-points-20270101">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=Inter:wght@300;400;600;700;800&display=swap');
+body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bottom:72px!important}
+@media (max-width:640px){body{padding-bottom:126px!important}}
+.gp-wrap{max-width:880px;margin:0 auto;padding:24px 18px 40px}
+.gp-hero{text-align:center;padding:34px 10px 8px}
+.gp-hero h1{font-family:'Playfair Display',serif;font-size:clamp(38px,7vw,58px);color:#6B4E71;margin:0}
+.gp-hero .gp-free{display:inline-block;background:#b8860b;color:#fff;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;border-radius:999px;margin-bottom:12px}
+.gp-hero p{max-width:560px;margin:12px auto 0;color:#5c4a63;line-height:1.65}
+.gp-card{background:#fff;border:1px solid #eadff0;border-radius:20px;box-shadow:0 16px 40px rgba(80,50,95,.10);padding:26px;margin-top:22px}
+.gp-card h2{font-family:'Playfair Display',serif;color:#6B4E71;font-size:26px;margin:0 0 8px}
+.gp-card label{display:block;margin:14px 0 6px;font-weight:700;font-size:13px}
+.gp-card input,.gp-card select{width:100%;padding:12px;border:1px solid #ddd2e4;border-radius:12px;font:inherit}
+.gp-btn{display:block;width:100%;margin-top:18px;background:#6B4E71;color:#fff;font-weight:800;padding:14px;border:0;border-radius:999px;cursor:pointer;font:inherit}
+.gp-btn:hover{background:#573f5d}
+.gp-btn.gold{background:#b8860b}
+.gp-tabs{display:flex;gap:8px}
+.gp-tabs button{flex:1;padding:11px;border-radius:999px;border:1px solid #ddd2e4;background:#fff;font-weight:700;cursor:pointer;font:inherit}
+.gp-tabs button.on{background:#6B4E71;color:#fff;border-color:#6B4E71}
+.gp-msg{margin-top:14px;font-size:14px;line-height:1.5}
+.gp-balance{text-align:center;padding:10px 0 4px}
+.gp-balance .pts{font-family:'Playfair Display',serif;font-size:72px;line-height:1;color:#b8860b}
+.gp-balance .lbl{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#8a7595}
+.gp-level{display:inline-block;margin-top:10px;background:#f4edf5;color:#6B4E71;font-weight:800;padding:6px 16px;border-radius:999px}
+.gp-progress{height:12px;background:#f0e6f3;border-radius:999px;overflow:hidden;margin:16px 0 6px}
+.gp-progress div{height:100%;background:linear-gradient(90deg,#c98dba,#b8860b);border-radius:999px;transition:width .6s}
+.gp-small{font-size:13px;color:#7a6784;line-height:1.55}
+.gp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:16px}
+.gp-tile{background:#fff;border:1px solid #eadff0;border-radius:18px;padding:20px}
+.gp-tile h3{margin:0 0 6px;color:#6B4E71;font-size:17px}
+.gp-tile p{margin:0;color:#5c4a63;font-size:14px;line-height:1.6}
+.gp-tile .price{font-family:'Playfair Display',serif;font-size:34px;color:#b8860b}
+.gp-list{list-style:none;margin:10px 0 0;padding:0}
+.gp-list li{display:flex;justify-content:space-between;gap:14px;padding:11px 2px;border-bottom:1px solid #f0e6f3;font-size:14px}
+.gp-list li:last-child{border-bottom:0}
+.gp-plus{color:#2e7d4f;font-weight:800;white-space:nowrap}
+.gp-minus{color:#b03a3a;font-weight:800;white-space:nowrap}
+.gp-empty{color:#8a7595;font-size:14px;padding:8px 0}
+.gp-signout{background:none;border:0;color:#6B4E71;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+</style>
+</head>
+<body>
+<nav class="ad-responsive-header ad-header bg-white/95 backdrop-blur-md flex justify-between items-center z-40 border-b border-gray-100" aria-label="Website navigation">
+    <a class="ad-brand-wrap flex items-center gap-1.5 sm:gap-3 no-underline" href="welcome.html" aria-label="Read about Amanda Dech">
+        <span class="ad-logo-mark" role="img" aria-label="Elite Family heart and stethoscope logo"></span>
+        <span>
+            <strong class="block text-base sm:text-2xl font-serif tracking-tight uppercase text-[#6B4E71] leading-none">Amanda Dech</strong>
+            <span class="ad-brand-subtitle block text-[7px] sm:text-[10px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-gray-400 uppercase mt-0.5">Family Nurse Practitioner · FNP-C</span>
+        </span>
+    </a>
+    <div class="ad-header-links">
+        <a href="health.html">Medical Care</a>
+        <a href="spa.html">Aesthetics &amp; Wellness</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="meet-the-staff.html">Meet the Staff</a>
+        <a href="visit.html">Visit</a>
+    </div>
+    <div class="ad-care-header-actions">
+        <a href="tel:2194196311" class="ad-call-button bg-[#6B4E71] text-white px-4 sm:px-6 py-2 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-widest shadow-md hover:bg-opacity-90 transition-all whitespace-nowrap">Call Now</a>
+    </div>
+    <details class="ad-mobile-menu">
+        <summary><span aria-hidden="true">☰</span> Menu</summary>
+        <div class="ad-mobile-menu-links" aria-label="Website pages">
+            <a href="welcome.html">Welcome</a>
+            <a href="index.html">Choose Your Care Path</a>
+            <a href="health.html">Medical Care</a>
+            <a href="spa.html">Aesthetics &amp; Wellness</a>
+            <a href="gallery.html">Gallery</a>
+            <a href="meet-the-staff.html">Meet the Staff</a>
+            <a href="visit.html">Visit &amp; Directions</a>
+            <a href="patient-resources.html">Patient Information</a>
+            <a class="ad-mobile-call" href="tel:2194196311">Call Now</a>
+        </div>
+    </details>
+</nav>
+
+<main class="gp-wrap">
+    <section class="gp-hero">
+        <span class="gp-free">Free for everyone · No membership needed</span>
+        <h1>★ Glow Points</h1>
+        <p>Your free rewards account with Amanda Dech. Earn <strong>1 point for every $1</strong> you spend, get <strong>50 points</strong> just for signing up, and trade <strong>100 points for $10 off</strong> spa services. A membership is an optional upgrade — your points are yours either way.</p>
+    </section>
+
+    <section class="gp-card" id="gp-auth">
+        <div class="gp-tabs" role="tablist">
+            <button type="button" id="gp-tab-signin" class="on">Sign In</button>
+            <button type="button" id="gp-tab-signup">Create Free Account</button>
+        </div>
+        <form id="gp-form">
+            <div id="gp-signup-fields" hidden>
+                <label for="gp-name">Your name</label>
+                <input id="gp-name" type="text" maxlength="80" autocomplete="name" placeholder="e.g. Sarah M.">
+                <label for="gp-phone">Phone (optional)</label>
+                <input id="gp-phone" type="tel" maxlength="30" autocomplete="tel">
+                <label for="gp-birthday">Birthday month (optional — double points that month!)</label>
+                <select id="gp-birthday">
+                    <option value="">Prefer not to say</option>
+                    <option value="1">January</option><option value="2">February</option>
+                    <option value="3">March</option><option value="4">April</option>
+                    <option value="5">May</option><option value="6">June</option>
+                    <option value="7">July</option><option value="8">August</option>
+                    <option value="9">September</option><option value="10">October</option>
+                    <option value="11">November</option><option value="12">December</option>
+                </select>
+            </div>
+            <label for="gp-email">Email</label>
+            <input id="gp-email" type="email" required autocomplete="email">
+            <label for="gp-password">Password</label>
+            <input id="gp-password" type="password" required minlength="8" autocomplete="current-password">
+            <button class="gp-btn gold" type="submit" id="gp-submit">Sign In</button>
+            <p class="gp-msg" id="gp-msg" role="status"></p>
+        </form>
+    </section>
+
+    <section id="gp-account" hidden>
+        <div class="gp-card">
+            <div class="gp-balance">
+                <div class="lbl" id="gp-hello">Your Glow Points</div>
+                <div class="pts" id="gp-points">0</div>
+                <div><span class="gp-level" id="gp-level">Glow level</span></div>
+                <div class="gp-progress" aria-hidden="true"><div id="gp-progress-fill" style="width:0%"></div></div>
+                <p class="gp-small" id="gp-progress-note"></p>
+                <p class="gp-small" id="gp-membership-note"></p>
+                <p class="gp-small"><button type="button" class="gp-signout" id="gp-signout">Sign out</button></p>
+            </div>
+        </div>
+
+        <div class="gp-card">
+            <h2>Member specials</h2>
+            <div id="gp-specials"><p class="gp-empty">Loading…</p></div>
+        </div>
+
+        <div class="gp-card">
+            <h2>My prepaid packages</h2>
+            <div id="gp-packages"><p class="gp-empty">Loading…</p></div>
+            <p class="gp-small">Prepaid packages — like buy 3, get the 4th half off — are tracked here so you always know what you have left. Ask us at your visit to add one.</p>
+        </div>
+
+        <div class="gp-card">
+            <h2>Points history</h2>
+            <div id="gp-history"><p class="gp-empty">Loading…</p></div>
+        </div>
+    </section>
+
+    <section class="gp-card">
+        <h2>How Glow Points work</h2>
+        <div class="gp-grid">
+            <div class="gp-tile"><h3>★ Earn</h3><p>1 point per $1 spent · 50 points for signing up · 100 points when a friend you refer books · double points in your birthday month.</p></div>
+            <div class="gp-tile"><h3>★ Redeem</h3><p>100 points = $10 off spa services. Just mention your points at checkout.</p></div>
+            <div class="gp-tile"><h3>★ Level up</h3><p><strong>Glow</strong> to start · <strong>Radiant</strong> at 500 points earned (early access to specials) · <strong>Elite</strong> at 1,500 (member pricing + a free birthday add-on).</p></div>
+        </div>
+    </section>
+
+    <section class="gp-card">
+        <h2>Optional memberships</h2>
+        <p class="gp-small">Glow Points are free for everyone — a membership is only an upgrade if you want more. Your free account and points stay yours with or without one.</p>
+        <div class="gp-grid">
+            <div class="gp-tile">
+                <h3>Glow Membership</h3>
+                <div class="price">$99<span style="font-size:15px">/month</span></div>
+                <p>Monthly service credit · 10% off spa services · double Glow Points · free birthday add-on · unused credit rolls over one month.</p>
+            </div>
+            <div class="gp-tile">
+                <h3>Elite Membership</h3>
+                <div class="price">$179<span style="font-size:15px">/month</span></div>
+                <p>Bigger monthly service credit · 15% off spa services · double Glow Points · priority booking.</p>
+            </div>
+        </div>
+        <p class="gp-small" style="margin-top:14px">Want to join, or just curious? <a href="tel:2194196311" style="color:#6B4E71;font-weight:700">Call the office</a> and ask us — we'll set it up with you in person.</p>
+    </section>
+
+    <p class="gp-small" style="text-align:center;margin-top:22px">Glow Points accounts hold points, packages, and specials only — never medical information.<br><a href="index.html" style="color:#6B4E71;font-weight:700">← Back to home</a></p>
+</main>
+
+<nav class="ad-mobile-actions" aria-label="Quick actions">
+    <a href="tel:2194196311">Call</a>
+    <a class="primary" href="spa.html">Services</a>
+    <a href="visit.html">Visit</a>
+</nav>
+
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+    "use strict";
+    var cfg = window.AMANDA_SITE_CONFIG;
+    var mode = "signin";
+    var session = null;
+    try { session = JSON.parse(sessionStorage.getItem("glowPointsSession") || "null"); } catch (e) {}
+
+    var $ = function (id) { return document.getElementById(id); };
+    var msg = $("gp-msg");
+
+    function setMode(next) {
+        mode = next;
+        $("gp-tab-signin").classList.toggle("on", mode === "signin");
+        $("gp-tab-signup").classList.toggle("on", mode === "signup");
+        $("gp-signup-fields").hidden = mode !== "signup";
+        $("gp-submit").textContent = mode === "signup" ? "Create my free account ★" : "Sign In";
+        $("gp-password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+        msg.textContent = "";
+    }
+    $("gp-tab-signin").addEventListener("click", function () { setMode("signin"); });
+    $("gp-tab-signup").addEventListener("click", function () { setMode("signup"); });
+
+    function headers(auth) {
+        var h = { apikey: cfg.publishableKey, Accept: "application/json" };
+        if (auth && session) h.Authorization = "Bearer " + session.access_token;
+        return h;
+    }
+    function request(path, options) {
+        return fetch(cfg.supabaseUrl + path, options).then(function (r) {
+            return r.text().then(function (text) {
+                var data = null;
+                try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+                if (!r.ok) {
+                    var m = data && (data.message || data.msg || data.error_description || data.error);
+                    throw new Error(m || ("Request failed (" + r.status + ")"));
+                }
+                return data;
+            });
+        });
+    }
+    function saveSession(s) {
+        session = s;
+        if (s) sessionStorage.setItem("glowPointsSession", JSON.stringify(s));
+        else sessionStorage.removeItem("glowPointsSession");
+    }
+
+    function levelFor(lifetime) {
+        if (lifetime >= 1500) return { name: "Elite", next: null, floor: 1500, ceil: 1500 };
+        if (lifetime >= 500) return { name: "Radiant", next: "Elite", floor: 500, ceil: 1500 };
+        return { name: "Glow", next: "Radiant", floor: 0, ceil: 500 };
+    }
+
+    function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+    }
+
+    function ensureMember(user) {
+        var q = "/rest/v1/rewards_members?user_id=eq." + encodeURIComponent(user.id) + "&select=*";
+        return request(q, { headers: headers(true) }).then(function (rows) {
+            if (rows && rows[0]) return rows[0];
+            var pending = {};
+            try { pending = JSON.parse(localStorage.getItem("glowPointsPending") || "{}"); } catch (e) {}
+            var name = pending.display_name || (user.user_metadata && user.user_metadata.display_name) || (user.email || "Member").split("@")[0];
+            var body = {
+                user_id: user.id,
+                display_name: String(name).slice(0, 80),
+                email: user.email,
+                phone: pending.phone || null,
+                birthday_month: pending.birthday_month || null
+            };
+            return request("/rest/v1/rewards_members", {
+                method: "POST",
+                headers: Object.assign(headers(true), { "Content-Type": "application/json", Prefer: "return=representation" }),
+                body: JSON.stringify(body)
+            }).then(function (created) {
+                localStorage.removeItem("glowPointsPending");
+                return created[0];
+            });
+        });
+    }
+
+    function renderList(container, items, emptyText, build) {
+        container.replaceChildren();
+        if (!items || !items.length) {
+            container.appendChild(el("p", "gp-empty", emptyText));
+            return;
+        }
+        var ul = el("ul", "gp-list");
+        items.forEach(function (item) { ul.appendChild(build(item)); });
+        container.appendChild(ul);
+    }
+
+    function loadAccount() {
+        return request("/auth/v1/user", { headers: headers(true) }).then(function (user) {
+            return ensureMember(user).then(function (member) {
+                $("gp-auth").hidden = true;
+                $("gp-account").hidden = false;
+                $("gp-hello").textContent = "Hi, " + member.display_name + " — your Glow Points";
+                $("gp-points").textContent = member.points_balance;
+                var lvl = levelFor(member.lifetime_earned);
+                $("gp-level").textContent = "★ " + lvl.name + " level";
+                if (lvl.next) {
+                    var pct = Math.min(100, Math.round(((member.lifetime_earned - lvl.floor) / (lvl.ceil - lvl.floor)) * 100));
+                    $("gp-progress-fill").style.width = pct + "%";
+                    $("gp-progress-note").textContent = (lvl.ceil - member.lifetime_earned) + " more points earned to reach " + lvl.next + " level (" + member.lifetime_earned + " earned so far).";
+                } else {
+                    $("gp-progress-fill").style.width = "100%";
+                    $("gp-progress-note").textContent = "Top level — " + member.lifetime_earned + " points earned so far. Thank you!";
+                }
+                $("gp-membership-note").textContent =
+                    member.membership_tier === "glow" ? "Glow Membership active — double points and member pricing apply."
+                    : member.membership_tier === "elite" ? "Elite Membership active — double points, member pricing, and priority booking apply."
+                    : "Free account — no membership needed. Memberships below are an optional upgrade.";
+                var mid = encodeURIComponent(member.id);
+                return Promise.all([
+                    request("/rest/v1/points_ledger?member_id=eq." + mid + "&select=delta,note,created_at&order=created_at.desc&limit=50", { headers: headers(true) }),
+                    request("/rest/v1/prepaid_packages?member_id=eq." + mid + "&select=name,total_sessions,used_sessions,expires_at&order=created_at.desc", { headers: headers(true) }),
+                    request("/rest/v1/member_specials?select=title,description,ends_at&order=created_at.desc", { headers: headers(true) })
+                ]).then(function (results) {
+                    renderList($("gp-history"), results[0], "No points yet — your welcome bonus will appear here.", function (row) {
+                        var li = el("li");
+                        var left = el("span", null, row.note + " · " + new Date(row.created_at).toLocaleDateString());
+                        var right = el("span", row.delta > 0 ? "gp-plus" : "gp-minus", (row.delta > 0 ? "+" : "") + row.delta + " pts");
+                        li.append(left, right);
+                        return li;
+                    });
+                    renderList($("gp-packages"), results[1], "No prepaid packages yet.", function (pkg) {
+                        var left = pkg.total_sessions - pkg.used_sessions;
+                        var li = el("li");
+                        var label = pkg.name + (pkg.expires_at ? " · expires " + new Date(pkg.expires_at + "T12:00:00").toLocaleDateString() : "");
+                        li.append(el("span", null, label), el("span", "gp-plus", left + " of " + pkg.total_sessions + " left"));
+                        return li;
+                    });
+                    renderList($("gp-specials"), results[2], "No specials right now — check back soon!", function (sp) {
+                        var li = el("li");
+                        var text = sp.title + (sp.description ? " — " + sp.description : "");
+                        li.append(el("span", null, "★ " + text),
+                            el("span", "gp-small", sp.ends_at ? "thru " + new Date(sp.ends_at).toLocaleDateString() : ""));
+                        return li;
+                    });
+                });
+            });
+        });
+    }
+
+    $("gp-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var email = $("gp-email").value.trim();
+        var password = $("gp-password").value;
+        var submit = $("gp-submit");
+        submit.disabled = true;
+        msg.textContent = mode === "signup" ? "Creating your free account…" : "Signing in…";
+        var done = function () { submit.disabled = false; };
+
+        if (mode === "signup") {
+            var name = $("gp-name").value.trim();
+            if (!name) { msg.textContent = "Please add your name so we know whose points these are."; done(); return; }
+            localStorage.setItem("glowPointsPending", JSON.stringify({
+                display_name: name,
+                phone: $("gp-phone").value.trim() || null,
+                birthday_month: $("gp-birthday").value ? Number($("gp-birthday").value) : null
+            }));
+            request("/auth/v1/signup", {
+                method: "POST",
+                headers: Object.assign(headers(false), { "Content-Type": "application/json" }),
+                body: JSON.stringify({ email: email, password: password, data: { display_name: name } })
+            }).then(function (data) {
+                if (data && data.access_token) {
+                    saveSession(data);
+                    return loadAccount().then(function () { msg.textContent = ""; });
+                }
+                setMode("signin");
+                msg.textContent = "Almost there! Check your email to confirm your account, then sign in here — your 50 welcome points will be waiting.";
+            }).catch(function (err) {
+                msg.textContent = /already|registered/i.test(err.message)
+                    ? "That email already has an account — try signing in instead."
+                    : err.message;
+            }).then(done, done);
+        } else {
+            request("/auth/v1/token?grant_type=password", {
+                method: "POST",
+                headers: Object.assign(headers(false), { "Content-Type": "application/json" }),
+                body: JSON.stringify({ email: email, password: password })
+            }).then(function (data) {
+                saveSession(data);
+                return loadAccount();
+            }).then(function () { msg.textContent = ""; })
+            .catch(function (err) {
+                saveSession(null);
+                msg.textContent = /invalid|credentials/i.test(err.message)
+                    ? "That email and password don't match. New here? Create a free account above."
+                    : err.message;
+            }).then(done, done);
+        }
+    });
+
+    $("gp-signout").addEventListener("click", function () {
+        request("/auth/v1/logout", { method: "POST", headers: headers(true) }).catch(function () {}).then(function () {
+            saveSession(null);
+            $("gp-account").hidden = true;
+            $("gp-auth").hidden = false;
+            setMode("signin");
+        });
+    });
+
+    if (session && session.access_token) {
+        loadAccount().catch(function () { saveSession(null); });
+    }
+})();
+</script>
+<script src="preview-store.js?v=photo-sync-20261026"></script>
+<script src="site-data.js?v=glow-points-20270101"></script>
+</body>
+</html>
