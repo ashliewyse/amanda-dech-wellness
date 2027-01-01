@@ -26,6 +26,7 @@
                     <button class="admin-primary" type="submit">Sign in to Website Manager</button>
                 </form>
                 <button class="admin-secondary admin-demo-button" id="demo-button" type="button" hidden>Open temporary builder mode</button>
+                <button class="admin-link-button" id="forgot-password" type="button">Forgot your password?</button>
                 <p class="admin-login-message" id="login-message" role="status"></p>
                 <div class="admin-safety-note"><strong>Marketing content only.</strong> Never enter patient names, symptoms, appointment details, billing information, or medical records here.</div>
                 <a class="admin-back-link" href="index.html">← Return to the website</a>
@@ -47,6 +48,7 @@
                     <button type="button" data-panel-target="testimonials-panel">Testimonials</button>
                     <button type="button" data-panel-target="contact-panel">Contact &amp; booking</button>
                     <button type="button" data-panel-target="launch-panel">Launch review</button>
+                    <button type="button" data-panel-target="account-panel">My account</button>
                 </nav>
                 <div class="admin-sidebar-note"><strong>Keep it public.</strong><span>This manager is only for words and images that belong on the public website.</span></div>
             </aside>
@@ -225,6 +227,18 @@
                             </div>
                             <p class="admin-launch-status" id="launch-reviewed-at">Complete every confirmation before the website launches.</p>
                             <div class="admin-safety-note"><strong>This is a publishing checklist, not legal certification.</strong> The Website Manager remains limited to public marketing content and does not replace the practice's medical-record, consent, privacy, or compliance procedures.</div>
+                        </form>
+                    </section>
+                    <section class="admin-panel" id="account-panel" hidden>
+                        <div class="admin-heading-row"><div><span class="admin-eyebrow">My account</span><h1>Your sign-in</h1><p>Change your password here any time. Only you know it — nobody else can see it.</p></div></div>
+                        <form id="password-form" class="admin-editor-card">
+                            <div class="admin-field-grid">
+                                <label>New password<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+                                <label>Type it again<input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required></label>
+                            </div>
+                            <p class="admin-form-note">Use at least 8 characters. If Ashlie gave you a temporary password, change it here the first time you sign in.</p>
+                            <div class="admin-form-actions"><button class="admin-primary" type="submit">Change my password</button></div>
+                            <p class="admin-login-message" id="password-message" role="status"></p>
                         </form>
                     </section>
                 </div>

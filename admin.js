@@ -756,6 +756,31 @@
         await openDashboard();
     });
 
+    document.getElementById("forgot-password").addEventListener("click", async () => {
+        const email = document.getElementById("login-email").value.trim();
+        const message = document.getElementById("login-message");
+        if (!email) { message.textContent = "Type your email above first, then tap Forgot your password."; return; }
+        try {
+            await request("/auth/v1/recover", { method: "POST", headers: headers(false, { "Content-Type": "application/json" }), body: JSON.stringify({ email }) });
+            message.textContent = "Check your email for a link to set a new password.";
+        } catch (error) { message.textContent = error.message; }
+    });
+
+    document.getElementById("password-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const message = document.getElementById("password-message");
+        const next = document.getElementById("new-password").value;
+        const confirm = document.getElementById("confirm-password").value;
+        if (next.length < 8) { message.textContent = "Your password needs at least 8 characters."; return; }
+        if (next !== confirm) { message.textContent = "Those passwords do not match. Try again."; return; }
+        try {
+            await request("/auth/v1/user", { method: "PUT", headers: headers(true, { "Content-Type": "application/json" }), body: JSON.stringify({ password: next }) });
+            event.target.reset();
+            message.textContent = "Done! Your password is changed. Use the new one next time you sign in.";
+            showToast("Password changed.");
+        } catch (error) { message.textContent = error.message; }
+    });
+
     document.getElementById("signout-button").addEventListener("click", async () => {
         if (!state.demo && state.accessToken) {
             try { await request("/auth/v1/logout", { method: "POST", headers: headers(true) }); } catch {}
