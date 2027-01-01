@@ -1245,29 +1245,30 @@
         if (row.status === "active" && new Date(row.expires_at) <= new Date()) return "expired";
         return row.status;
     }
-    async function markRewardCodeUsed(row) {
-        const claimed = await request(`/rest/v1/reward_codes?id=eq.${encodeURIComponent(row.id)}&status=eq.active`, {
-            method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=representation" }),
-            body: JSON.stringify({ status: "used" })
+    async function acceptRewardCode(row) {
+        return request("/rest/v1/rpc/accept_reward_code", {
+            method: "POST", headers: headers(true, { "Content-Type": "application/json" }),
+            body: JSON.stringify({ p_code: row.code })
         });
-        if (!claimed || !claimed.length) throw new Error("That code was already used or is no longer active.");
     }
     function rewardCodeRow(row) {
         const member = state.rewardsMembers.find((m) => m.id === row.member_id);
         const who = member ? `${member.display_name} (${member.email})` : "Unknown member";
         const status = rewardCodeStatus(row);
         const el = rewardsEl("div", "admin-form-actions");
+        const statusLabel = status === "active" ? "waiting to be accepted"
+            : status === "used" ? "added to balance" : status;
         el.appendChild(rewardsEl("span", null,
-            `★ ${row.code} — ${rewardsMoney(row.value_cents)} off (${row.points_spent} pts) — ${who} — ${status}` +
+            `★ ${row.code} — ${rewardsMoney(row.value_cents)} to balance (${row.points_spent} pts) — ${who} — ${statusLabel}` +
             (status === "used" && row.used_at ? ` ${new Date(row.used_at).toLocaleDateString()}` : ` · expires ${new Date(row.expires_at).toLocaleDateString()}`)));
         if (status === "active") {
-            const useBtn = rewardsEl("button", "admin-primary", "Mark used");
+            const useBtn = rewardsEl("button", "admin-primary", `Accept & add ${rewardsMoney(row.value_cents)} to balance`);
             useBtn.type = "button";
             useBtn.addEventListener("click", async () => {
-                if (!confirm(`Mark ${row.code} (${rewardsMoney(row.value_cents)} off) as used for ${who}?`)) return;
+                if (!confirm(`Accept ${row.code} and add ${rewardsMoney(row.value_cents)} to ${who}'s prepaid balance?`)) return;
                 try {
-                    await markRewardCodeUsed(row);
-                    showToast(`Reward code ${row.code} marked used.`);
+                    const accepted = await acceptRewardCode(row);
+                    showToast(`+${rewardsMoney(accepted.value_cents)} added to ${accepted.member_name}'s balance (now ${rewardsMoney(accepted.balance_cents)}).`);
                     const result = document.getElementById("rewards-code-result");
                     if (result) result.replaceChildren();
                     await loadRewards();
@@ -1535,8 +1536,8 @@
             const row = rows[0];
             const status = rewardCodeStatus(row);
             result.appendChild(rewardsEl("p", "admin-form-note",
-                status === "active" ? `✓ Valid — ${rewardsMoney(row.value_cents)} off spa services. Mark it used when you apply it.`
-                : status === "used" ? "✗ This code has already been used."
+                status === "active" ? `✓ Valid — accept it to add ${rewardsMoney(row.value_cents)} to the patient's prepaid balance.`
+                : status === "used" ? "✗ This code has already been accepted and added to the balance."
                 : "✗ This code has expired."));
             result.appendChild(rewardCodeRow(row));
         } catch (error) { showToast(error.message, true); }
