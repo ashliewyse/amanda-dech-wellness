@@ -168,6 +168,17 @@
         menu.appendChild(link);
     });
 
+    // Add Glow Points Sign In right after Leave a Review in every menu
+    document.querySelectorAll(".ad-header-links, .ad-mobile-menu-links").forEach((menu) => {
+        if (menu.querySelector('a[href="rewards.html"]')) return;
+        const link = document.createElement("a");
+        link.href = "rewards.html";
+        link.textContent = "★ Glow Points / Sign In"; link.className = "ad-glow-link";
+        const review = menu.querySelector('a[href="reviews.html"]');
+        if (review && review.nextSibling) menu.insertBefore(link, review.nextSibling);
+        else menu.appendChild(link);
+    });
+
 
     function renderTestimonials(testimonials) {
         const track = document.querySelector(".ad-ticker-track");
