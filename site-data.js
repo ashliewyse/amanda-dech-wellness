@@ -164,7 +164,7 @@
         if (menu.querySelector('a[href="reviews.html"]')) return;
         const link = document.createElement("a");
         link.href = "reviews.html";
-        link.textContent = "Leave a Review";
+        link.textContent = "★ Leave a Review"; link.className="ad-review-link";
         menu.appendChild(link);
     });
 
