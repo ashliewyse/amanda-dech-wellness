@@ -33,8 +33,8 @@
             members: []
         },
         contact: {
-            phone_display: "(219) 728-6562",
-            phone_href: "tel:2197286562",
+            phone_display: "(219) 419-6311",
+            phone_href: "tel:2194196311",
             address: "1531 S Calumet Rd",
             directions_url: "https://www.google.com/maps/search/?api=1&query=1531%20S%20Calumet%20Rd",
             hours_summary: "Appointments are scheduled directly with the office. Call to confirm current availability."
