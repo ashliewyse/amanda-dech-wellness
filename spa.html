@@ -244,11 +244,16 @@
 
     <script>
         function openBooking(serviceName) {
+            const squareLink = document.querySelector('[data-square-link]');
+            if (squareLink && !squareLink.hidden && squareLink.href && !squareLink.href.endsWith('#')) {
+                window.open(squareLink.href, '_blank', 'noreferrer');
+                return;
+            }
             const section = document.getElementById('booking-section');
             const title = document.getElementById('selected-service-title');
             title.innerText = serviceName;
             section.classList.remove('hidden');
-            section.scrollIntoView({ behavior: 'smooth' });
+            section.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     </script>
 
