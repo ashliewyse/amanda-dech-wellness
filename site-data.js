@@ -182,6 +182,15 @@
         applyContact(content);
     }
 
+
+    // Cache managed content so changed photos/text show instantly on repeat visits
+    // instead of flashing the built-in originals while the database loads.
+    const contentCacheKey = "amanda-site-content-cache-v1";
+    try {
+        const cached = JSON.parse(localStorage.getItem(contentCacheKey) || "null");
+        if (cached) applyContent(cached);
+    } catch {}
+
     async function applyLocalPreview() {
         if (!window.AmandaPreviewStore) return null;
         try {
@@ -201,7 +210,10 @@
                 fetchJson("/rest/v1/testimonials?published=eq.true&permission_confirmed=eq.true&select=quote,display_name&order=sort_order.asc,created_at.asc")
             ]);
             const content = rows[0] && rows[0].content;
-            if (content && !preview && !await applyLocalPreview()) applyContent(content);
+            if (content) {
+                try { localStorage.setItem(contentCacheKey, JSON.stringify(content)); } catch {}
+                if (!preview && !await applyLocalPreview()) applyContent(content);
+            }
             renderTestimonials(testimonials);
         } catch (error) {
             console.info("Using the website's built-in content while the editor service is unavailable.");
