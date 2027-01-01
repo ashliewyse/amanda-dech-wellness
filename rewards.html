@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Glow Points — Amanda Dech's free rewards program. Earn points, track prepaid packages, and see member specials. No membership needed.">
+<meta name="description" content="Glow Points — Amanda Dech's free rewards program. Earn points, keep a prepaid balance, track packages, and see member specials. No membership needed.">
 <meta name="theme-color" content="#6B4E71">
 <title>★ Glow Points | Amanda Dech, FNP-C</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="upgrade.css?v=glow-join-20270101">
+<link rel="stylesheet" href="upgrade.css?v=glow-balance-20270101">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=Inter:wght@300;400;600;700;800&display=swap');
 body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bottom:72px!important}
@@ -51,6 +51,13 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
 .gp-confirm{background:#eef7f0;border:1px solid #bfe0cc;color:#1e5c38;border-radius:16px;padding:16px 18px;margin-top:22px;font-size:15px;line-height:1.6}
 .gp-join{margin-top:14px}
 .gp-join[disabled]{opacity:.55;cursor:not-allowed}
+.gp-dollars{font-family:'Playfair Display',serif;font-size:64px;line-height:1;color:#9d1c64}
+.gp-add-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.gp-add-grid button{padding:14px 6px;border-radius:999px;border:2px solid #b8860b;background:#fff;color:#8a6508;font-weight:800;cursor:pointer;font:inherit}
+.gp-add-grid button:hover{background:#fdf6e3}
+.gp-custom-row{display:flex;gap:10px;margin-top:12px}
+.gp-custom-row input{flex:1}
+.gp-custom-row button{flex:0 0 auto;width:auto;margin-top:0;padding:12px 22px}
 </style>
 </head>
 <body>
@@ -92,7 +99,7 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
     <section class="gp-hero">
         <span class="gp-free">Free for everyone · No membership needed</span>
         <h1>★ Glow Points</h1>
-        <p>Your free rewards account with Amanda Dech. Earn <strong>1 point for every $1</strong> you spend, get <strong>50 points</strong> just for signing up, and trade <strong>100 points for $10 off</strong> spa services. A membership is an optional upgrade — your points are yours either way.</p>
+        <p>Your free rewards account with Amanda Dech. Earn <strong>1 point for every $1</strong> you spend, get <strong>50 points</strong> just for signing up, and trade <strong>100 points for $10 off</strong> spa services. A membership is an optional upgrade — your points are yours either way. You can also keep a <strong>prepaid balance</strong> on your account and see exactly how much you have.</p>
     </section>
 
     <div class="gp-confirm" id="gp-join-confirm" role="status" hidden></div>
@@ -143,6 +150,30 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
         </div>
 
         <div class="gp-card">
+            <span class="gp-test">Test mode — adding money online is being tested, not live yet</span>
+            <h2>My Balance</h2>
+            <div class="gp-balance">
+                <div class="lbl">Prepaid balance</div>
+                <div class="gp-dollars" id="gp-balance-amount">$0.00</div>
+                <p class="gp-small">Money you've prepaid, ready to use at your visits — like a gift card on your account.</p>
+                <p class="gp-small" id="gp-balance-pending"></p>
+            </div>
+            <div class="gp-add-grid">
+                <button type="button" data-add-balance="25">Add $25</button>
+                <button type="button" data-add-balance="50">Add $50</button>
+                <button type="button" data-add-balance="100">Add $100</button>
+            </div>
+            <div class="gp-custom-row">
+                <input id="gp-balance-custom" type="number" min="1" max="10000" step="0.01" inputmode="decimal" placeholder="Custom amount ($)" aria-label="Custom amount in dollars">
+                <button type="button" class="gp-btn gold" id="gp-balance-custom-btn">Add money</button>
+            </div>
+            <p class="gp-msg" id="gp-balance-msg" role="status"></p>
+            <h2 style="margin-top:22px;font-size:21px">Balance history</h2>
+            <div id="gp-balance-history"><p class="gp-empty">Loading…</p></div>
+            <p class="gp-small">Adding money online is in <strong>test mode</strong> while we set it up — no real payments are being taken yet. Want to prepay in person? <a href="tel:2194196311" style="color:#6B4E71;font-weight:700">Call the office</a> and we'll add it to your account.</p>
+        </div>
+
+        <div class="gp-card">
             <h2>Member specials</h2>
             <div id="gp-specials"><p class="gp-empty">Loading…</p></div>
         </div>
@@ -190,7 +221,7 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
         <p class="gp-small" style="margin-top:14px">Joining online is in <strong>test mode</strong> while we set it up — no real memberships are being sold yet. Prefer to talk first? <a href="tel:2194196311" style="color:#6B4E71;font-weight:700">Call the office</a> and ask us — we'll set it up with you in person.</p>
     </section>
 
-    <p class="gp-small" style="text-align:center;margin-top:22px">Glow Points accounts hold points, packages, and specials only — never medical information.<br><a href="index.html" style="color:#6B4E71;font-weight:700">← Back to home</a></p>
+    <p class="gp-small" style="text-align:center;margin-top:22px">Glow Points accounts hold points, prepaid balance, packages, and specials only — never medical information.<br><a href="index.html" style="color:#6B4E71;font-weight:700">← Back to home</a></p>
 </main>
 
 <nav class="ad-mobile-actions" aria-label="Quick actions">
@@ -211,6 +242,17 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
     var MEMBERSHIP_CHECKOUT_LINKS = {
         glow: "https://square.link/u/6r5rlGA4",
         elite: "https://square.link/u/daoTFIYJ"
+    };
+    // TEST MODE prepaid-balance checkout. Paste Square payment links here
+    // when they exist ($25 / $50 / $100 / custom-amount). While a link is
+    // empty, its Add button shows a friendly "opening soon" message.
+    // Set each Square link's confirmation redirect to:
+    //   rewards.html?balance=25&status=success   (use that link's amount)
+    var BALANCE_CHECKOUT_LINKS = {
+        "25": "",
+        "50": "",
+        "100": "",
+        "custom": ""
     };
     var cfg = window.AMANDA_SITE_CONFIG;
     var mode = "signin";
@@ -270,6 +312,10 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
         return n;
     }
 
+    function money(cents) {
+        return "$" + (Number(cents || 0) / 100).toFixed(2);
+    }
+
     function ensureMember(user) {
         var q = "/rest/v1/rewards_members?user_id=eq." + encodeURIComponent(user.id) + "&select=*";
         return request(q, { headers: headers(true) }).then(function (rows) {
@@ -314,6 +360,7 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
                 $("gp-account").hidden = false;
                 $("gp-hello").textContent = "Hi, " + member.display_name + " — your Glow Points";
                 $("gp-points").textContent = member.points_balance;
+                $("gp-balance-amount").textContent = money(member.balance_cents);
                 var lvl = levelFor(member.lifetime_earned);
                 $("gp-level").textContent = "★ " + lvl.name + " level";
                 if (lvl.next) {
@@ -332,7 +379,9 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
                 return Promise.all([
                     request("/rest/v1/points_ledger?member_id=eq." + mid + "&select=delta,note,created_at&order=created_at.desc&limit=50", { headers: headers(true) }),
                     request("/rest/v1/prepaid_packages?member_id=eq." + mid + "&select=name,total_sessions,used_sessions,expires_at&order=created_at.desc", { headers: headers(true) }),
-                    request("/rest/v1/member_specials?select=title,description,ends_at&order=created_at.desc", { headers: headers(true) })
+                    request("/rest/v1/member_specials?select=title,description,ends_at&order=created_at.desc", { headers: headers(true) }),
+                    request("/rest/v1/balance_ledger?member_id=eq." + mid + "&select=amount_cents,note,created_at&order=created_at.desc&limit=50", { headers: headers(true) }),
+                    request("/rest/v1/balance_requests?member_id=eq." + mid + "&status=eq.pending&select=amount_cents,created_at&order=created_at.desc", { headers: headers(true) })
                 ]).then(function (results) {
                     renderList($("gp-history"), results[0], "No points yet — your welcome bonus will appear here.", function (row) {
                         var li = el("li");
@@ -355,8 +404,22 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
                             el("span", "gp-small", sp.ends_at ? "thru " + new Date(sp.ends_at).toLocaleDateString() : ""));
                         return li;
                     });
+                    renderList($("gp-balance-history"), results[3], "No balance activity yet — money you prepay will show here.", function (row) {
+                        var li = el("li");
+                        var left = el("span", null, row.note + " · " + new Date(row.created_at).toLocaleDateString());
+                        var right = el("span", row.amount_cents > 0 ? "gp-plus" : "gp-minus",
+                            (row.amount_cents > 0 ? "+" : "−") + money(Math.abs(row.amount_cents)));
+                        li.append(left, right);
+                        return li;
+                    });
+                    var pending = results[4] || [];
+                    $("gp-balance-pending").textContent = pending.length
+                        ? "Pending: " + pending.map(function (r) { return money(r.amount_cents) + " add-money request awaiting confirmation (test mode)"; }).join("; ") + "."
+                        : "";
                 }).then(function () {
-                    return handleMembershipReturn(member);
+                    return handleMembershipReturn(member).then(function () {
+                        return handleBalanceReturn(member);
+                    });
                 });
             });
         });
@@ -412,6 +475,77 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
             showJoinConfirm("We couldn't record your membership request (" + err.message + "). Please call the office at (219) 419-6311 and we'll sort it out.");
         });
     }
+
+    // Returning from Square checkout: ?balance=25&status=success
+    // Stash it first so it survives a sign-in, then record a pending
+    // balance request for Amanda to confirm after verifying payment.
+    (function captureBalanceReturn() {
+        var params = new URLSearchParams(location.search);
+        var amount = parseFloat(params.get("balance"));
+        if (params.get("status") === "success" && isFinite(amount) && amount > 0 && amount <= 10000) {
+            sessionStorage.setItem("glowPointsBalanceReturn", String(Math.round(amount * 100)));
+            history.replaceState(null, "", location.pathname);
+            if (!session || !session.access_token) {
+                showJoinConfirm("★ Thank you! (Test mode) Sign in to your free Glow Points account below and we'll finish adding " + money(Math.round(amount * 100)) + " to your prepaid balance.");
+            }
+        }
+    })();
+
+    function handleBalanceReturn(member) {
+        var cents = parseInt(sessionStorage.getItem("glowPointsBalanceReturn") || "", 10);
+        if (!cents || cents < 1 || cents > 1000000) return Promise.resolve();
+        sessionStorage.removeItem("glowPointsBalanceReturn");
+        var q = "/rest/v1/balance_requests?member_id=eq." + encodeURIComponent(member.id) +
+            "&amount_cents=eq." + cents + "&status=eq.pending&select=id";
+        return request(q, { headers: headers(true) }).then(function (existing) {
+            if (existing && existing.length) {
+                showJoinConfirm("★ We already have your " + money(cents) + " add-money request — it's pending confirmation. Your balance updates once we verify payment. (Test mode)");
+                return null;
+            }
+            return request("/rest/v1/balance_requests", {
+                method: "POST",
+                headers: Object.assign(headers(true), { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                body: JSON.stringify({ member_id: member.id, amount_cents: cents, status: "pending" })
+            }).then(function () {
+                showJoinConfirm("★ Thank you! Your " + money(cents) + " add-money request is in — it shows as pending until we confirm your payment, then it lands on your prepaid balance. (Test mode: no real payment has been taken yet.)");
+            });
+        }).catch(function (err) {
+            if (/duplicate|unique/i.test(err.message)) {
+                showJoinConfirm("★ We already have your " + money(cents) + " add-money request — it's pending confirmation. (Test mode)");
+            } else {
+                showJoinConfirm("We couldn't record your add-money request (" + err.message + "). Please call the office at (219) 419-6311 and we'll sort it out.");
+            }
+        });
+    }
+
+    function addMoney(amountDollars, linkKey) {
+        var balanceMsg = $("gp-balance-msg");
+        if (!session || !session.access_token) {
+            balanceMsg.textContent = "Sign in to your free Glow Points account first (top of this page), then add money — that way it lands on your account.";
+            $("gp-auth").scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+        if (!isFinite(amountDollars) || amountDollars < 1 || amountDollars > 10000) {
+            balanceMsg.textContent = "Enter an amount between $1 and $10,000.";
+            return;
+        }
+        var link = BALANCE_CHECKOUT_LINKS[linkKey];
+        if (!link) {
+            balanceMsg.textContent = "Adding " + money(Math.round(amountDollars * 100)) + " online is opening soon — we're still testing it (test mode). Call the office at (219) 419-6311 and we'll add it to your balance in person.";
+            return;
+        }
+        balanceMsg.textContent = "Taking you to secure Square checkout (test mode)…";
+        location.href = link;
+    }
+    document.querySelectorAll("[data-add-balance]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var amt = btn.getAttribute("data-add-balance");
+            addMoney(parseFloat(amt), amt);
+        });
+    });
+    $("gp-balance-custom-btn").addEventListener("click", function () {
+        addMoney(parseFloat($("gp-balance-custom").value), "custom");
+    });
 
     document.querySelectorAll("[data-join-tier]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -518,6 +652,6 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
 })();
 </script>
 <script src="preview-store.js?v=photo-sync-20261026"></script>
-<script src="site-data.js?v=glow-join-20270101"></script>
+<script src="site-data.js?v=glow-balance-20270101"></script>
 </body>
 </html>
