@@ -573,3 +573,7 @@ body { padding-bottom: 64px; }
 @media (max-width: 640px) {
     body { padding-bottom: 118px !important; }
 }
+
+/* Leave a Review stands out in gold */
+.ad-review-link { color: #b8860b !important; font-weight: 700 !important; }
+.ad-mobile-menu-links .ad-review-link { color: #b8860b !important; }
