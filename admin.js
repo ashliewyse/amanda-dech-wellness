@@ -1192,6 +1192,7 @@
     state.rewardsMembers = [];
     state.rewardsPackages = [];
     state.rewardsSpecials = [];
+    state.rewardsRequests = [];
 
     function rewardsLevel(lifetime) {
         if (lifetime >= 1500) return "Elite";
@@ -1206,14 +1207,16 @@
     }
     async function loadRewards() {
         if (state.demo) return;
-        const [members, packages, specials] = await Promise.all([
+        const [members, packages, specials, requests] = await Promise.all([
             request("/rest/v1/rewards_members?select=*&order=created_at.asc", { headers: headers(true) }),
             request("/rest/v1/prepaid_packages?select=*&order=created_at.desc", { headers: headers(true) }),
-            request("/rest/v1/member_specials?select=*&order=created_at.desc", { headers: headers(true) })
+            request("/rest/v1/member_specials?select=*&order=created_at.desc", { headers: headers(true) }),
+            request("/rest/v1/membership_requests?select=*&order=created_at.desc&limit=50", { headers: headers(true) })
         ]);
         state.rewardsMembers = members || [];
         state.rewardsPackages = packages || [];
         state.rewardsSpecials = specials || [];
+        state.rewardsRequests = requests || [];
         renderRewards();
     }
     function fillMemberSelect(select) {
@@ -1228,7 +1231,57 @@
         });
         if (current) select.value = current;
     }
+    function renderMembershipRequests() {
+        const box = document.getElementById("rewards-requests-list");
+        if (!box) return;
+        box.replaceChildren();
+        const pending = state.rewardsRequests.filter((r) => r.status === "pending");
+        if (!pending.length) {
+            box.appendChild(rewardsEl("p", "admin-form-note", "No pending membership requests."));
+            return;
+        }
+        pending.forEach((r) => {
+            const member = state.rewardsMembers.find((m) => m.id === r.member_id);
+            const who = member ? `${member.display_name} (${member.email})` : "Unknown member";
+            const tierLabel = r.tier === "glow" ? "Glow Membership — $99/mo" : "Elite Membership — $179/mo";
+            const row = rewardsEl("div", "admin-form-actions");
+            row.appendChild(rewardsEl("span", null,
+                `★ ${who} — ${tierLabel} — requested ${new Date(r.created_at).toLocaleString()} (pending)`));
+            const activate = rewardsEl("button", "admin-primary", "Activate membership");
+            activate.type = "button";
+            activate.addEventListener("click", async () => {
+                try {
+                    await request(`/rest/v1/rewards_members?id=eq.${encodeURIComponent(r.member_id)}`, {
+                        method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                        body: JSON.stringify({ membership_tier: r.tier, updated_at: new Date().toISOString() })
+                    });
+                    await request(`/rest/v1/membership_requests?id=eq.${encodeURIComponent(r.id)}`, {
+                        method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                        body: JSON.stringify({ status: "active", updated_at: new Date().toISOString() })
+                    });
+                    showToast("Membership activated.");
+                    await loadRewards();
+                } catch (error) { showToast(error.message, true); }
+            });
+            const decline = rewardsEl("button", "admin-mini-button danger", "Decline");
+            decline.type = "button";
+            decline.addEventListener("click", async () => {
+                if (!confirm(`Decline this ${tierLabel} request?`)) return;
+                try {
+                    await request(`/rest/v1/membership_requests?id=eq.${encodeURIComponent(r.id)}`, {
+                        method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                        body: JSON.stringify({ status: "declined", updated_at: new Date().toISOString() })
+                    });
+                    showToast("Request declined.");
+                    await loadRewards();
+                } catch (error) { showToast(error.message, true); }
+            });
+            row.append(activate, decline);
+            box.appendChild(row);
+        });
+    }
     function renderRewards() {
+        renderMembershipRequests();
         fillMemberSelect(document.getElementById("rewards-points-member"));
         fillMemberSelect(document.getElementById("rewards-package-member"));
         const list = document.getElementById("rewards-member-list");
