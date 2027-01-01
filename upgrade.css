@@ -577,3 +577,11 @@ body { padding-bottom: 64px; }
 /* Leave a Review stands out in gold */
 .ad-review-link { color: #b8860b !important; font-weight: 700 !important; }
 .ad-mobile-menu-links .ad-review-link { color: #b8860b !important; }
+
+/* Reviews ticker is the very bottom bar; action buttons sit above it */
+.ad-ticker-fixed { bottom: 0 !important; z-index: 61; }
+@media (max-width: 640px) {
+    .ad-ticker-fixed { bottom: 0 !important; height: 38px; }
+    .ad-mobile-actions { bottom: 38px !important; }
+    body { padding-bottom: 118px !important; }
+}
