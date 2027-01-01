@@ -558,3 +558,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .ad-about-service-grid h3 { margin: 0 0 12px; font-family: "Playfair Display", Georgia, serif; color: var(--ad-ink); font-size: 25px; }
 .ad-about-service-grid p { margin: 0 0 18px; color: #637078; font-size: 15px; line-height: 1.7; }
 @media (max-width: 900px) { .ad-about-service-grid { grid-template-columns: 1fr; } }
+
+.ad-ticker-fixed { position: fixed; left: 0; right: 0; bottom: 0; }

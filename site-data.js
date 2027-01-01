@@ -129,6 +129,31 @@
         }
     }
 
+
+    function ensureTestimonialTicker() {
+        if (document.querySelector(".ad-ticker")) return;
+        const quotes = [
+            "\u201cAmanda is incredible! Fillers were made easy and natural.\u201d \u2014 Sarah M.",
+            "\u201cFinally a practitioner who listens. Weight loss actually works!\u201d \u2014 Jason R.",
+            "\u201cElite FNP is the only place I'll go for my family.\u201d \u2014 Maria L."
+        ];
+        const ticker = document.createElement("div");
+        ticker.className = "ad-ticker ad-ticker-fixed";
+        ticker.setAttribute("aria-label", "Patient testimonials");
+        const track = document.createElement("div");
+        track.className = "ad-ticker-track";
+        quotes.concat(quotes).forEach((quote, index) => {
+            const item = document.createElement("span");
+            item.textContent = quote;
+            if (index >= quotes.length) item.setAttribute("aria-hidden", "true");
+            track.appendChild(item);
+        });
+        ticker.appendChild(track);
+        document.body.appendChild(ticker);
+        document.body.style.paddingBottom = "46px";
+    }
+    ensureTestimonialTicker();
+
     function renderTestimonials(testimonials) {
         const track = document.querySelector(".ad-ticker-track");
         if (!track || !Array.isArray(testimonials) || testimonials.length === 0) return;
