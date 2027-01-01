@@ -1194,6 +1194,7 @@
     state.rewardsSpecials = [];
     state.rewardsRequests = [];
     state.rewardsBalanceRequests = [];
+    state.rewardsCodes = [];
 
     function rewardsLevel(lifetime) {
         if (lifetime >= 1500) return "Elite";
@@ -1211,18 +1212,20 @@
     }
     async function loadRewards() {
         if (state.demo) return;
-        const [members, packages, specials, requests, balanceRequests] = await Promise.all([
+        const [members, packages, specials, requests, balanceRequests, rewardCodes] = await Promise.all([
             request("/rest/v1/rewards_members?select=*&order=created_at.asc", { headers: headers(true) }),
             request("/rest/v1/prepaid_packages?select=*&order=created_at.desc", { headers: headers(true) }),
             request("/rest/v1/member_specials?select=*&order=created_at.desc", { headers: headers(true) }),
             request("/rest/v1/membership_requests?select=*&order=created_at.desc&limit=50", { headers: headers(true) }),
-            request("/rest/v1/balance_requests?select=*&order=created_at.desc&limit=50", { headers: headers(true) })
+            request("/rest/v1/balance_requests?select=*&order=created_at.desc&limit=50", { headers: headers(true) }),
+            request("/rest/v1/reward_codes?select=*&order=created_at.desc&limit=100", { headers: headers(true) })
         ]);
         state.rewardsMembers = members || [];
         state.rewardsPackages = packages || [];
         state.rewardsSpecials = specials || [];
         state.rewardsRequests = requests || [];
         state.rewardsBalanceRequests = balanceRequests || [];
+        state.rewardsCodes = rewardCodes || [];
         renderRewards();
     }
     function fillMemberSelect(select) {
@@ -1236,6 +1239,53 @@
             select.appendChild(opt);
         });
         if (current) select.value = current;
+    }
+
+    function rewardCodeStatus(row) {
+        if (row.status === "active" && new Date(row.expires_at) <= new Date()) return "expired";
+        return row.status;
+    }
+    async function markRewardCodeUsed(row) {
+        const claimed = await request(`/rest/v1/reward_codes?id=eq.${encodeURIComponent(row.id)}&status=eq.active`, {
+            method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=representation" }),
+            body: JSON.stringify({ status: "used" })
+        });
+        if (!claimed || !claimed.length) throw new Error("That code was already used or is no longer active.");
+    }
+    function rewardCodeRow(row) {
+        const member = state.rewardsMembers.find((m) => m.id === row.member_id);
+        const who = member ? `${member.display_name} (${member.email})` : "Unknown member";
+        const status = rewardCodeStatus(row);
+        const el = rewardsEl("div", "admin-form-actions");
+        el.appendChild(rewardsEl("span", null,
+            `★ ${row.code} — ${rewardsMoney(row.value_cents)} off (${row.points_spent} pts) — ${who} — ${status}` +
+            (status === "used" && row.used_at ? ` ${new Date(row.used_at).toLocaleDateString()}` : ` · expires ${new Date(row.expires_at).toLocaleDateString()}`)));
+        if (status === "active") {
+            const useBtn = rewardsEl("button", "admin-primary", "Mark used");
+            useBtn.type = "button";
+            useBtn.addEventListener("click", async () => {
+                if (!confirm(`Mark ${row.code} (${rewardsMoney(row.value_cents)} off) as used for ${who}?`)) return;
+                try {
+                    await markRewardCodeUsed(row);
+                    showToast(`Reward code ${row.code} marked used.`);
+                    const result = document.getElementById("rewards-code-result");
+                    if (result) result.replaceChildren();
+                    await loadRewards();
+                } catch (error) { showToast(error.message, true); }
+            });
+            el.appendChild(useBtn);
+        }
+        return el;
+    }
+    function renderRewardCodes() {
+        const box = document.getElementById("rewards-codes-list");
+        if (!box) return;
+        box.replaceChildren();
+        if (!state.rewardsCodes.length) {
+            box.appendChild(rewardsEl("p", "admin-form-note", "No reward codes yet. When a member redeems points in their account, their code shows here."));
+            return;
+        }
+        state.rewardsCodes.forEach((row) => box.appendChild(rewardCodeRow(row)));
     }
     function renderMembershipRequests() {
         const box = document.getElementById("rewards-requests-list");
@@ -1350,6 +1400,7 @@
         });
     }
     function renderRewards() {
+        renderRewardCodes();
         renderMembershipRequests();
         renderBalanceRequests();
         fillMemberSelect(document.getElementById("rewards-points-member"));
@@ -1467,6 +1518,29 @@
             });
         }
     }
+
+    const rewardsCodeVerify = document.getElementById("rewards-code-verify");
+    if (rewardsCodeVerify) rewardsCodeVerify.addEventListener("click", async () => {
+        const input = document.getElementById("rewards-code-search");
+        const result = document.getElementById("rewards-code-result");
+        const code = (input.value || "").trim().toUpperCase();
+        result.replaceChildren();
+        if (!code) { showToast("Type the reward code the patient shows you.", true); return; }
+        try {
+            const rows = await request(`/rest/v1/reward_codes?code=eq.${encodeURIComponent(code)}&select=*`, { headers: headers(true) });
+            if (!rows || !rows.length) {
+                result.appendChild(rewardsEl("p", "admin-form-note", `No reward code found for "${code}". Check the spelling and try again.`));
+                return;
+            }
+            const row = rows[0];
+            const status = rewardCodeStatus(row);
+            result.appendChild(rewardsEl("p", "admin-form-note",
+                status === "active" ? `✓ Valid — ${rewardsMoney(row.value_cents)} off spa services. Mark it used when you apply it.`
+                : status === "used" ? "✗ This code has already been used."
+                : "✗ This code has expired."));
+            result.appendChild(rewardCodeRow(row));
+        } catch (error) { showToast(error.message, true); }
+    });
     const rewardsBalanceForm = document.getElementById("rewards-balance-form");
     if (rewardsBalanceForm) rewardsBalanceForm.addEventListener("submit", async (event) => {
         event.preventDefault();
