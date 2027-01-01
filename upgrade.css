@@ -560,3 +560,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 900px) { .ad-about-service-grid { grid-template-columns: 1fr; } }
 
 .ad-ticker-fixed { position: fixed; left: 0; right: 0; bottom: 0; }
+
+/* Testimonials ticker stays visible above the mobile action bar */
+.ad-ticker-fixed { z-index: 55; }
+@media (max-width: 640px) {
+    .ad-ticker-fixed { bottom: 64px; height: 38px; }
+    body { padding-bottom: 102px !important; }
+}
