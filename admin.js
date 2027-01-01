@@ -513,7 +513,7 @@
         document.getElementById("signout-button").textContent = state.demo ? "Exit preview" : "Sign out";
     }
 
-    const permissionSections = [["overview","Overview"],["homepage","Welcome page"],["staff","Staff"],["photos","Photos"],["gallery","Gallery"],["testimonials","Testimonials"],["contact","Contact & booking"],["launch","Launch review"],["employees","Employees"]];
+    const permissionSections = [["overview","Overview"],["homepage","Welcome page"],["staff","Staff"],["photos","Photos"],["gallery","Gallery"],["testimonials","Testimonials"],["contact","Contact & booking"],["launch","Launch review"],["rewards","Glow Points"],["employees","Employees"]];
     async function loadMyProfile() {
         if (state.demo) { state.profile = { is_owner: true, permissions: {} }; return; }
         const rows = await request(`/rest/v1/profiles?id=eq.${encodeURIComponent(state.user.id)}&select=email,role,is_owner,permissions`, { headers: headers(true) });
@@ -528,6 +528,7 @@
         if (acct) acct.hidden = false;
         renderEmployeeForm();
         if (state.profile.is_owner || perms.employees) await loadEmployees();
+        if (state.profile.is_owner || perms.rewards) await loadRewards();
     }
     function permissionCheckboxes(prefix, values) {
         return permissionSections.map(([key,label]) => `<label class="admin-check"><input type="checkbox" data-perm="${prefix}:${key}" ${values && values[key] ? "checked" : ""}><span>${label}</span></label>`).join("");
@@ -1185,6 +1186,220 @@
         } catch (error) {
             showToast(error.message, true);
         }
+    });
+
+    // Glow Points rewards tab
+    state.rewardsMembers = [];
+    state.rewardsPackages = [];
+    state.rewardsSpecials = [];
+
+    function rewardsLevel(lifetime) {
+        if (lifetime >= 1500) return "Elite";
+        if (lifetime >= 500) return "Radiant";
+        return "Glow";
+    }
+    function rewardsEl(tag, cls, text) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+    }
+    async function loadRewards() {
+        if (state.demo) return;
+        const [members, packages, specials] = await Promise.all([
+            request("/rest/v1/rewards_members?select=*&order=created_at.asc", { headers: headers(true) }),
+            request("/rest/v1/prepaid_packages?select=*&order=created_at.desc", { headers: headers(true) }),
+            request("/rest/v1/member_specials?select=*&order=created_at.desc", { headers: headers(true) })
+        ]);
+        state.rewardsMembers = members || [];
+        state.rewardsPackages = packages || [];
+        state.rewardsSpecials = specials || [];
+        renderRewards();
+    }
+    function fillMemberSelect(select) {
+        if (!select) return;
+        const current = select.value;
+        select.replaceChildren();
+        state.rewardsMembers.forEach((m) => {
+            const opt = document.createElement("option");
+            opt.value = m.id;
+            opt.textContent = `${m.display_name} (${m.email}) — ${m.points_balance} pts`;
+            select.appendChild(opt);
+        });
+        if (current) select.value = current;
+    }
+    function renderRewards() {
+        fillMemberSelect(document.getElementById("rewards-points-member"));
+        fillMemberSelect(document.getElementById("rewards-package-member"));
+        const list = document.getElementById("rewards-member-list");
+        if (!list) return;
+        list.replaceChildren();
+        if (!state.rewardsMembers.length) {
+            list.appendChild(rewardsEl("p", "admin-form-note", "No Glow Points members yet. Patients join free from the ★ Glow Points / Sign In link on the website."));
+        }
+        state.rewardsMembers.forEach((m) => {
+            const card = rewardsEl("div", "admin-editor-card");
+            card.style.marginBottom = "12px";
+            const head = rewardsEl("div");
+            head.append(
+                rewardsEl("strong", null, m.display_name),
+                rewardsEl("span", null, ` · ${m.email}${m.phone ? " · " + m.phone : ""}`)
+            );
+            const meta = rewardsEl("p", "admin-form-note",
+                `${m.points_balance} points balance · ${m.lifetime_earned} earned all-time · ${rewardsLevel(m.lifetime_earned)} level · ` +
+                (m.membership_tier === "none" ? "Free account (no membership)" : m.membership_tier === "glow" ? "Glow Membership $99/mo" : "Elite Membership $179/mo"));
+            const tierRow = rewardsEl("div", "admin-field-grid");
+            const tierLabel = rewardsEl("label", null, "Membership (optional upgrade)");
+            const tierSelect = document.createElement("select");
+            [["none", "Free account — no membership"], ["glow", "Glow Membership — $99/mo"], ["elite", "Elite Membership — $179/mo"]].forEach(([v, label]) => {
+                const opt = document.createElement("option");
+                opt.value = v; opt.textContent = label; opt.selected = m.membership_tier === v;
+                tierSelect.appendChild(opt);
+            });
+            tierLabel.appendChild(tierSelect);
+            const tierBtn = rewardsEl("button", "admin-secondary", "Save membership");
+            tierBtn.type = "button";
+            tierBtn.addEventListener("click", async () => {
+                try {
+                    await request(`/rest/v1/rewards_members?id=eq.${encodeURIComponent(m.id)}`, {
+                        method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                        body: JSON.stringify({ membership_tier: tierSelect.value, updated_at: new Date().toISOString() })
+                    });
+                    showToast("Membership updated.");
+                    await loadRewards();
+                } catch (error) { showToast(error.message, true); }
+            });
+            tierRow.append(tierLabel, tierBtn);
+            card.append(head, meta, tierRow);
+            const pkgs = state.rewardsPackages.filter((p) => p.member_id === m.id);
+            if (pkgs.length) {
+                const pkgBox = rewardsEl("div");
+                pkgBox.appendChild(rewardsEl("strong", null, "Prepaid packages"));
+                pkgs.forEach((p) => {
+                    const row = rewardsEl("div", "admin-form-actions");
+                    row.appendChild(rewardsEl("span", null,
+                        `${p.name}: ${p.total_sessions - p.used_sessions} of ${p.total_sessions} left${p.expires_at ? " · expires " + p.expires_at : ""}`));
+                    const useBtn = rewardsEl("button", "admin-mini-button", "Use 1 session");
+                    useBtn.type = "button";
+                    useBtn.disabled = p.used_sessions >= p.total_sessions;
+                    useBtn.addEventListener("click", async () => {
+                        try {
+                            await request(`/rest/v1/prepaid_packages?id=eq.${encodeURIComponent(p.id)}`, {
+                                method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                                body: JSON.stringify({ used_sessions: p.used_sessions + 1, updated_at: new Date().toISOString() })
+                            });
+                            showToast("Session marked used.");
+                            await loadRewards();
+                        } catch (error) { showToast(error.message, true); }
+                    });
+                    const delBtn = rewardsEl("button", "admin-mini-button danger", "Delete");
+                    delBtn.type = "button";
+                    delBtn.addEventListener("click", async () => {
+                        if (!confirm(`Delete package "${p.name}" for ${m.display_name}?`)) return;
+                        try {
+                            await request(`/rest/v1/prepaid_packages?id=eq.${encodeURIComponent(p.id)}`, { method: "DELETE", headers: headers(true) });
+                            showToast("Package deleted.");
+                            await loadRewards();
+                        } catch (error) { showToast(error.message, true); }
+                    });
+                    row.append(useBtn, delBtn);
+                    pkgBox.appendChild(row);
+                });
+                card.appendChild(pkgBox);
+            }
+            list.appendChild(card);
+        });
+        const specialsList = document.getElementById("rewards-specials-list");
+        if (specialsList) {
+            specialsList.replaceChildren();
+            if (!state.rewardsSpecials.length) {
+                specialsList.appendChild(rewardsEl("p", "admin-form-note", "No member specials yet."));
+            }
+            state.rewardsSpecials.forEach((sp) => {
+                const row = rewardsEl("div", "admin-form-actions");
+                row.appendChild(rewardsEl("span", null, `${sp.active ? "★" : "☆"} ${sp.title}${sp.description ? " — " + sp.description : ""}`));
+                const toggle = rewardsEl("button", "admin-mini-button", sp.active ? "Hide" : "Show");
+                toggle.type = "button";
+                toggle.addEventListener("click", async () => {
+                    try {
+                        await request(`/rest/v1/member_specials?id=eq.${encodeURIComponent(sp.id)}`, {
+                            method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                            body: JSON.stringify({ active: !sp.active })
+                        });
+                        await loadRewards();
+                    } catch (error) { showToast(error.message, true); }
+                });
+                const del = rewardsEl("button", "admin-mini-button danger", "Delete");
+                del.type = "button";
+                del.addEventListener("click", async () => {
+                    if (!confirm(`Delete special "${sp.title}"?`)) return;
+                    try {
+                        await request(`/rest/v1/member_specials?id=eq.${encodeURIComponent(sp.id)}`, { method: "DELETE", headers: headers(true) });
+                        await loadRewards();
+                    } catch (error) { showToast(error.message, true); }
+                });
+                row.append(toggle, del);
+                specialsList.appendChild(row);
+            });
+        }
+    }
+    const rewardsPointsForm = document.getElementById("rewards-points-form");
+    if (rewardsPointsForm) rewardsPointsForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const memberId = document.getElementById("rewards-points-member").value;
+        const amount = Math.abs(parseInt(document.getElementById("rewards-points-amount").value, 10) || 0);
+        const action = document.getElementById("rewards-points-action").value;
+        const note = document.getElementById("rewards-points-note").value;
+        const member = state.rewardsMembers.find((m) => m.id === memberId);
+        if (!member || !amount) { showToast("Pick a member and enter points.", true); return; }
+        const delta = action === "redeem" ? -amount : amount;
+        if (delta < 0 && member.points_balance + delta < 0) {
+            showToast(`${member.display_name} only has ${member.points_balance} points.`, true);
+            return;
+        }
+        try {
+            await request("/rest/v1/points_ledger", {
+                method: "POST", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                body: JSON.stringify({ member_id: memberId, delta, note: action === "redeem" ? "Redeemed" : note, created_by: state.user.id })
+            });
+            showToast(delta > 0 ? `Added ${amount} points.` : `Redeemed ${amount} points.`);
+            event.target.reset();
+            await loadRewards();
+        } catch (error) { showToast(error.message, true); }
+    });
+    const rewardsPackageForm = document.getElementById("rewards-package-form");
+    if (rewardsPackageForm) rewardsPackageForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const memberId = document.getElementById("rewards-package-member").value;
+        const name = document.getElementById("rewards-package-name").value.trim();
+        const total = parseInt(document.getElementById("rewards-package-total").value, 10) || 0;
+        const expires = document.getElementById("rewards-package-expires").value || null;
+        if (!memberId || !name || total < 1) { showToast("Pick a member, name the package, and set sessions.", true); return; }
+        try {
+            await request("/rest/v1/prepaid_packages", {
+                method: "POST", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                body: JSON.stringify({ member_id: memberId, name, total_sessions: total, expires_at: expires })
+            });
+            showToast("Prepaid package added.");
+            event.target.reset();
+            await loadRewards();
+        } catch (error) { showToast(error.message, true); }
+    });
+    const rewardsSpecialForm = document.getElementById("rewards-special-form");
+    if (rewardsSpecialForm) rewardsSpecialForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const title = document.getElementById("rewards-special-title").value.trim();
+        const description = document.getElementById("rewards-special-description").value.trim();
+        if (!title) { showToast("Give the special a title.", true); return; }
+        try {
+            await request("/rest/v1/member_specials", {
+                method: "POST", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                body: JSON.stringify({ title, description, active: true })
+            });
+            showToast("Member special posted.");
+            event.target.reset();
+            await loadRewards();
+        } catch (error) { showToast(error.message, true); }
     });
 
     async function start() {
