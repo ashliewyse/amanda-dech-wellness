@@ -139,7 +139,7 @@
         ];
         const ticker = document.createElement("div");
         ticker.className = "ad-ticker ad-ticker-fixed";
-        ticker.setAttribute("aria-label", "Patient testimonials");
+        ticker.setAttribute("aria-label", "Patient testimonials"); ticker.title="Leave a review"; ticker.style.cursor="pointer"; ticker.addEventListener("click",()=>{location.href="reviews.html"});
         const track = document.createElement("div");
         track.className = "ad-ticker-track";
         quotes.concat(quotes).forEach((quote, index) => {
@@ -162,7 +162,7 @@
         const doubled = testimonials.concat(testimonials);
         doubled.forEach((testimonial, index) => {
             const item = document.createElement("span");
-            item.textContent = `“${testimonial.quote}” — ${testimonial.display_name}`;
+            item.textContent = `${testimonial.rating ? "★".repeat(testimonial.rating)+" " : ""}“${testimonial.quote}” — ${testimonial.display_name}`;
             if (index >= testimonials.length) item.setAttribute("aria-hidden", "true");
             track.appendChild(item);
         });
@@ -207,7 +207,7 @@
         try {
             const [rows, testimonials] = await Promise.all([
                 fetchJson(`/rest/v1/site_content?id=eq.${encodeURIComponent(config.contentRowId)}&select=content`),
-                fetchJson("/rest/v1/testimonials?published=eq.true&permission_confirmed=eq.true&select=quote,display_name&order=sort_order.asc,created_at.asc")
+                fetchJson("/rest/v1/testimonials?published=eq.true&permission_confirmed=eq.true&select=quote,display_name,rating&order=sort_order.asc,created_at.asc")
             ]);
             const content = rows[0] && rows[0].content;
             if (content) {
