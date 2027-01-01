@@ -173,7 +173,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
     letter-spacing: .08em;
     text-transform: uppercase;
     white-space: nowrap;
-    animation: ad-scroll 22s linear infinite;
+    animation: ad-scroll 16s linear infinite;
 }
 @keyframes ad-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .ad-center-seal span { color: var(--ad-plum); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
