@@ -124,6 +124,7 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
             <label for="gp-password">Password</label>
             <input id="gp-password" type="password" required minlength="8" autocomplete="current-password">
             <button class="gp-btn gold" type="submit" id="gp-submit">Sign In</button>
+            <p class="gp-small" style="text-align:center;margin-top:10px"><a href="#" id="gp-forgot" style="color:#9d1c64;font-weight:700">Trouble signing in? Forgot your password?</a></p>
             <p class="gp-msg" id="gp-msg" role="status"></p>
         </form>
     </section>
@@ -484,6 +485,22 @@ body{font-family:'Inter',sans-serif;background:#faf7fb;color:#2b2230;padding-bot
                     : err.message;
             }).then(done, done);
         }
+    });
+
+    $("gp-forgot").addEventListener("click", function (event) {
+        event.preventDefault();
+        var email = $("gp-email").value.trim();
+        if (!email) { msg.textContent = "Type your email above first, then tap Trouble signing in and we'll email you a reset link."; $("gp-email").focus(); return; }
+        msg.textContent = "Sending your password reset link…";
+        request("/auth/v1/recover", {
+            method: "POST",
+            headers: Object.assign(headers(false), { "Content-Type": "application/json" }),
+            body: JSON.stringify({ email: email })
+        }).then(function () {
+            msg.textContent = "Check your email for a password reset link. It may take a minute, and check spam too. Still stuck? Call the office at (219) 419-6311.";
+        }).catch(function (err) {
+            msg.textContent = err.message + " Still stuck? Call the office at (219) 419-6311.";
+        });
     });
 
     $("gp-signout").addEventListener("click", function () {
