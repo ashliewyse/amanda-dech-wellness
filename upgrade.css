@@ -585,3 +585,7 @@ body { padding-bottom: 64px; }
     .ad-mobile-actions { bottom: 38px !important; }
     body { padding-bottom: 118px !important; }
 }
+
+/* Glow Points Sign In: dark bold purple-pink, pairs with gold Leave a Review */
+.ad-glow-link { color: #9d1c64 !important; font-weight: 800 !important; }
+.ad-mobile-menu-links .ad-glow-link { color: #9d1c64 !important; font-weight: 800 !important; }
