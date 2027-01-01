@@ -243,7 +243,23 @@
     </footer>
 
     <script>
+        const serviceBookingLinks = {
+            "New Patient / Establish Care ($100)": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/EJ2TAPR2Z4QA5KR53HRSPPER",
+            "Standard Office Visit ($75)": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/SZ73W3OD3DPB74M6GQ2WASII",
+            "Telehealth Visit ($50)": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/MC2SKTS6GV323S4T6D2KC4ZB",
+            "Sports Physical ($40)": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/LWLCPFV6ZKJDFI4AA7IVJYXM",
+            "MAT-Suboxone Initial Intake ($140)": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/UYKSNH5Z6MOW22PNJNYI53Z3",
+            "Therapeutic Injection / Vaccine": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/64ZD2VSSJE4SLKF6HGWHYNDW",
+            "Botox & Neurotoxins ($10/unit)": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/IFPJU56YCYMN4OZLNVOI3VD3",
+            "Dermal Fillers (Starts at $325)": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/AL67UCGFSC4IIJ43KQWSZDKM",
+            "IV Infusion (Pricing Varies)": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/OCXHTXCQD2RUAFKLYLCOY26T",
+            "Teeth Whitening ($90)": "https://book.squareup.com/appointments/1gebogr8tn5fz3/location/LXRDAS3B4NBDX/services/K6PLADCGYS55IRVKUTOOA5VQ"
+};
         function openBooking(serviceName) {
+            if (serviceBookingLinks[serviceName]) {
+                window.open(serviceBookingLinks[serviceName], '_blank', 'noreferrer');
+                return;
+            }
             const squareLink = document.querySelector('[data-square-link]');
             if (squareLink && !squareLink.hidden && squareLink.href && !squareLink.href.endsWith('#')) {
                 window.open(squareLink.href, '_blank', 'noreferrer');
