@@ -153,6 +153,15 @@
         document.body.style.paddingBottom = "46px";
     }
     ensureTestimonialTicker();
+    // Add Leave a Review to every menu
+    document.querySelectorAll(".ad-header-links, .ad-mobile-menu-links").forEach((menu) => {
+        if (menu.querySelector('a[href="reviews.html"]')) return;
+        const link = document.createElement("a");
+        link.href = "reviews.html";
+        link.textContent = "Leave a Review";
+        menu.appendChild(link);
+    });
+
 
     function renderTestimonials(testimonials) {
         const track = document.querySelector(".ad-ticker-track");
