@@ -1193,11 +1193,15 @@
     state.rewardsPackages = [];
     state.rewardsSpecials = [];
     state.rewardsRequests = [];
+    state.rewardsBalanceRequests = [];
 
     function rewardsLevel(lifetime) {
         if (lifetime >= 1500) return "Elite";
         if (lifetime >= 500) return "Radiant";
         return "Glow";
+    }
+    function rewardsMoney(cents) {
+        return "$" + (Number(cents || 0) / 100).toFixed(2);
     }
     function rewardsEl(tag, cls, text) {
         const n = document.createElement(tag);
@@ -1207,16 +1211,18 @@
     }
     async function loadRewards() {
         if (state.demo) return;
-        const [members, packages, specials, requests] = await Promise.all([
+        const [members, packages, specials, requests, balanceRequests] = await Promise.all([
             request("/rest/v1/rewards_members?select=*&order=created_at.asc", { headers: headers(true) }),
             request("/rest/v1/prepaid_packages?select=*&order=created_at.desc", { headers: headers(true) }),
             request("/rest/v1/member_specials?select=*&order=created_at.desc", { headers: headers(true) }),
-            request("/rest/v1/membership_requests?select=*&order=created_at.desc&limit=50", { headers: headers(true) })
+            request("/rest/v1/membership_requests?select=*&order=created_at.desc&limit=50", { headers: headers(true) }),
+            request("/rest/v1/balance_requests?select=*&order=created_at.desc&limit=50", { headers: headers(true) })
         ]);
         state.rewardsMembers = members || [];
         state.rewardsPackages = packages || [];
         state.rewardsSpecials = specials || [];
         state.rewardsRequests = requests || [];
+        state.rewardsBalanceRequests = balanceRequests || [];
         renderRewards();
     }
     function fillMemberSelect(select) {
@@ -1226,7 +1232,7 @@
         state.rewardsMembers.forEach((m) => {
             const opt = document.createElement("option");
             opt.value = m.id;
-            opt.textContent = `${m.display_name} (${m.email}) — ${m.points_balance} pts`;
+            opt.textContent = `${m.display_name} (${m.email}) — ${m.points_balance} pts · ${rewardsMoney(m.balance_cents)} balance`;
             select.appendChild(opt);
         });
         if (current) select.value = current;
@@ -1280,10 +1286,75 @@
             box.appendChild(row);
         });
     }
+    function renderBalanceRequests() {
+        const box = document.getElementById("rewards-balance-requests-list");
+        if (!box) return;
+        box.replaceChildren();
+        const pending = state.rewardsBalanceRequests.filter((r) => r.status === "pending");
+        if (!pending.length) {
+            box.appendChild(rewardsEl("p", "admin-form-note", "No pending balance requests."));
+            return;
+        }
+        pending.forEach((r) => {
+            const member = state.rewardsMembers.find((m) => m.id === r.member_id);
+            const who = member ? `${member.display_name} (${member.email})` : "Unknown member";
+            const row = rewardsEl("div", "admin-form-actions");
+            row.appendChild(rewardsEl("span", null,
+                `★ ${who} — add ${rewardsMoney(r.amount_cents)} to prepaid balance — requested ${new Date(r.created_at).toLocaleString()} (pending)`));
+            const confirmBtn = rewardsEl("button", "admin-primary", `Confirm & credit ${rewardsMoney(r.amount_cents)}`);
+            confirmBtn.type = "button";
+            confirmBtn.addEventListener("click", async () => {
+                try {
+                    // Claim the request first so a double-click can't double-credit.
+                    const claimed = await request(`/rest/v1/balance_requests?id=eq.${encodeURIComponent(r.id)}&status=eq.pending`, {
+                        method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=representation" }),
+                        body: JSON.stringify({ status: "confirmed", updated_at: new Date().toISOString() })
+                    });
+                    if (!claimed || !claimed.length) {
+                        showToast("That request was already handled.", true);
+                        await loadRewards();
+                        return;
+                    }
+                    try {
+                        await request("/rest/v1/balance_ledger", {
+                            method: "POST", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                            body: JSON.stringify({ member_id: r.member_id, amount_cents: r.amount_cents, note: "Added online", created_by: state.user.id })
+                        });
+                    } catch (ledgerError) {
+                        // Put it back to pending so it can be retried.
+                        await request(`/rest/v1/balance_requests?id=eq.${encodeURIComponent(r.id)}`, {
+                            method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                            body: JSON.stringify({ status: "pending", updated_at: new Date().toISOString() })
+                        }).catch(() => {});
+                        throw ledgerError;
+                    }
+                    showToast(`Credited ${rewardsMoney(r.amount_cents)} to ${member ? member.display_name : "member"}.`);
+                    await loadRewards();
+                } catch (error) { showToast(error.message, true); }
+            });
+            const decline = rewardsEl("button", "admin-mini-button danger", "Decline");
+            decline.type = "button";
+            decline.addEventListener("click", async () => {
+                if (!confirm(`Decline this ${rewardsMoney(r.amount_cents)} balance request?`)) return;
+                try {
+                    await request(`/rest/v1/balance_requests?id=eq.${encodeURIComponent(r.id)}&status=eq.pending`, {
+                        method: "PATCH", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                        body: JSON.stringify({ status: "declined", updated_at: new Date().toISOString() })
+                    });
+                    showToast("Balance request declined.");
+                    await loadRewards();
+                } catch (error) { showToast(error.message, true); }
+            });
+            row.append(confirmBtn, decline);
+            box.appendChild(row);
+        });
+    }
     function renderRewards() {
         renderMembershipRequests();
+        renderBalanceRequests();
         fillMemberSelect(document.getElementById("rewards-points-member"));
         fillMemberSelect(document.getElementById("rewards-package-member"));
+        fillMemberSelect(document.getElementById("rewards-balance-member"));
         const list = document.getElementById("rewards-member-list");
         if (!list) return;
         list.replaceChildren();
@@ -1299,7 +1370,7 @@
                 rewardsEl("span", null, ` · ${m.email}${m.phone ? " · " + m.phone : ""}`)
             );
             const meta = rewardsEl("p", "admin-form-note",
-                `${m.points_balance} points balance · ${m.lifetime_earned} earned all-time · ${rewardsLevel(m.lifetime_earned)} level · ` +
+                `${m.points_balance} points · ${rewardsMoney(m.balance_cents)} prepaid balance · ${m.lifetime_earned} earned all-time · ${rewardsLevel(m.lifetime_earned)} level · ` +
                 (m.membership_tier === "none" ? "Free account (no membership)" : m.membership_tier === "glow" ? "Glow Membership $99/mo" : "Elite Membership $179/mo"));
             const tierRow = rewardsEl("div", "admin-field-grid");
             const tierLabel = rewardsEl("label", null, "Membership (optional upgrade)");
@@ -1396,6 +1467,34 @@
             });
         }
     }
+    const rewardsBalanceForm = document.getElementById("rewards-balance-form");
+    if (rewardsBalanceForm) rewardsBalanceForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const memberId = document.getElementById("rewards-balance-member").value;
+        const dollars = parseFloat(document.getElementById("rewards-balance-amount").value);
+        const action = document.getElementById("rewards-balance-action").value;
+        const note = document.getElementById("rewards-balance-note").value;
+        const member = state.rewardsMembers.find((m) => m.id === memberId);
+        const cents = Math.round(dollars * 100);
+        if (!member || !isFinite(dollars) || cents < 1 || cents > 1000000) {
+            showToast("Pick a member and enter an amount between $0.01 and $10,000.", true);
+            return;
+        }
+        const amount = action === "deduct" ? -cents : cents;
+        if (amount < 0 && (member.balance_cents || 0) + amount < 0) {
+            showToast(`${member.display_name} only has ${rewardsMoney(member.balance_cents)} prepaid.`, true);
+            return;
+        }
+        try {
+            await request("/rest/v1/balance_ledger", {
+                method: "POST", headers: headers(true, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+                body: JSON.stringify({ member_id: memberId, amount_cents: amount, note, created_by: state.user.id })
+            });
+            showToast(amount > 0 ? `Added ${rewardsMoney(cents)} to ${member.display_name}.` : `Deducted ${rewardsMoney(cents)} from ${member.display_name}.`);
+            event.target.reset();
+            await loadRewards();
+        } catch (error) { showToast(error.message, true); }
+    });
     const rewardsPointsForm = document.getElementById("rewards-points-form");
     if (rewardsPointsForm) rewardsPointsForm.addEventListener("submit", async (event) => {
         event.preventDefault();
