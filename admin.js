@@ -513,8 +513,65 @@
         document.getElementById("signout-button").textContent = state.demo ? "Exit preview" : "Sign out";
     }
 
+    const permissionSections = [["overview","Overview"],["homepage","Welcome page"],["staff","Staff"],["photos","Photos"],["gallery","Gallery"],["testimonials","Testimonials"],["contact","Contact & booking"],["launch","Launch review"],["employees","Employees"]];
+    async function loadMyProfile() {
+        if (state.demo) { state.profile = { is_owner: true, permissions: {} }; return; }
+        const rows = await request(`/rest/v1/profiles?id=eq.${encodeURIComponent(state.user.id)}&select=email,role,is_owner,permissions`, { headers: headers(true) });
+        state.profile = rows[0] || { is_owner: false, permissions: {} };
+        const perms = state.profile.permissions || {};
+        permissionSections.forEach(([key]) => {
+            const allowed = state.profile.is_owner || perms[key];
+            const btn = document.querySelector(`[data-panel-target="${key}-panel"]`);
+            if (btn) btn.hidden = !allowed;
+        });
+        const acct = document.querySelector('[data-panel-target="account-panel"]');
+        if (acct) acct.hidden = false;
+        renderEmployeeForm();
+        if (state.profile.is_owner || perms.employees) await loadEmployees();
+    }
+    function permissionCheckboxes(prefix, values) {
+        return permissionSections.map(([key,label]) => `<label class="admin-check"><input type="checkbox" data-perm="${prefix}:${key}" ${values && values[key] ? "checked" : ""}><span>${label}</span></label>`).join("");
+    }
+    function readPermissions(prefix) {
+        const out = {};
+        permissionSections.forEach(([key]) => { const el = document.querySelector(`[data-perm="${prefix}:${key}"]`); out[key] = Boolean(el && el.checked); });
+        out.overview = true;
+        return out;
+    }
+    function renderEmployeeForm() {
+        const box = document.getElementById("employee-permissions");
+        if (box) box.innerHTML = permissionCheckboxes("new", { overview:true, photos:true, testimonials:true });
+        const temp = document.getElementById("employee-temp");
+        if (temp) temp.value = "Elite-" + Math.random().toString(36).slice(2,8);
+    }
+    async function loadEmployees() {
+        const list = document.getElementById("employee-list");
+        if (!list || state.demo) return;
+        const rows = await request(`/rest/v1/profiles?select=id,email,role,is_owner,permissions&order=created_at`, { headers: headers(true) });
+        list.innerHTML = rows.map((row) => `
+            <div class="admin-editor-card" style="margin-bottom:12px">
+              <strong>${row.email}</strong> <span>${row.is_owner ? "(owner)" : "(employee)"}</span>
+              ${row.is_owner ? "" : `<div class="admin-field-grid">${permissionCheckboxes(row.id, row.permissions || {})}</div>
+              <div class="admin-form-actions">
+                <button class="admin-primary" type="button" data-save-employee="${row.id}">Save what they control</button>
+                <button class="admin-secondary" type="button" data-remove-employee="${row.id}">Remove access</button>
+              </div>`}
+            </div>`).join("");
+        list.querySelectorAll("[data-save-employee]").forEach((btn) => btn.addEventListener("click", async () => {
+            await request(`/rest/v1/profiles?id=eq.${encodeURIComponent(btn.dataset.saveEmployee)}`, { method:"PATCH", headers: headers(true, {"Content-Type":"application/json", Prefer:"return=minimal"}), body: JSON.stringify({ permissions: readPermissions(btn.dataset.saveEmployee) }) });
+            showToast("Employee access updated.");
+        }));
+        list.querySelectorAll("[data-remove-employee]").forEach((btn) => btn.addEventListener("click", async () => {
+            if (!confirm("Remove this employee's access to the Website Manager?")) return;
+            await request(`/rest/v1/site_admins?user_id=eq.${encodeURIComponent(btn.dataset.removeEmployee)}`, { method:"DELETE", headers: headers(true) });
+            await request(`/rest/v1/profiles?id=eq.${encodeURIComponent(btn.dataset.removeEmployee)}`, { method:"DELETE", headers: headers(true) });
+            showToast("Employee access removed.");
+            await loadEmployees();
+        }));
+    }
     async function openDashboard() {
         await Promise.all([loadContent(), loadTestimonials(), loadGallery()]);
+        await loadMyProfile();
         loginView.hidden = true;
         dashboardView.hidden = false;
         renderDashboard();
@@ -778,6 +835,22 @@
             event.target.reset();
             message.textContent = "Done! Your password is changed. Use the new one next time you sign in.";
             showToast("Password changed.");
+        } catch (error) { message.textContent = error.message; }
+    });
+
+    document.getElementById("employee-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const message = document.getElementById("employee-message");
+        const email = document.getElementById("employee-email").value.trim();
+        const temp = document.getElementById("employee-temp").value;
+        try {
+            const created = await request("/auth/v1/signup", { method:"POST", headers: headers(false, {"Content-Type":"application/json"}), body: JSON.stringify({ email, password: temp }) });
+            const userId = created.user ? created.user.id : created.id;
+            if (!userId) throw new Error("That email may already have an account. Try removing them first, or use a different email.");
+            await request("/rest/v1/profiles", { method:"POST", headers: headers(true, {"Content-Type":"application/json", Prefer:"return=minimal"}), body: JSON.stringify({ id:userId, email, role:"staff", is_owner:false, permissions: readPermissions("new") }) });
+            await request("/rest/v1/site_admins", { method:"POST", headers: headers(true, {"Content-Type":"application/json", Prefer:"return=minimal"}), body: JSON.stringify({ user_id:userId }) });
+            message.textContent = `Added! Tell them to sign in with ${email} and temporary password ${temp}, then change it in My account.`;
+            event.target.reset(); renderEmployeeForm(); await loadEmployees();
         } catch (error) { message.textContent = error.message; }
     });
 

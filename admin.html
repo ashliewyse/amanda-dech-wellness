@@ -48,6 +48,7 @@
                     <button type="button" data-panel-target="testimonials-panel">Testimonials</button>
                     <button type="button" data-panel-target="contact-panel">Contact &amp; booking</button>
                     <button type="button" data-panel-target="launch-panel">Launch review</button>
+                    <button type="button" data-panel-target="employees-panel">Employees</button>
                     <button type="button" data-panel-target="account-panel">My account</button>
                 </nav>
                 <div class="admin-sidebar-note"><strong>Keep it public.</strong><span>This manager is only for words and images that belong on the public website.</span></div>
@@ -228,6 +229,21 @@
                             <p class="admin-launch-status" id="launch-reviewed-at">Complete every confirmation before the website launches.</p>
                             <div class="admin-safety-note"><strong>This is a publishing checklist, not legal certification.</strong> The Website Manager remains limited to public marketing content and does not replace the practice's medical-record, consent, privacy, or compliance procedures.</div>
                         </form>
+                    </section>
+                    <section class="admin-panel" id="employees-panel" hidden>
+                        <div class="admin-heading-row"><div><span class="admin-eyebrow">Employees</span><h1>Who can use this manager</h1><p>Add an employee, choose what they can control, or remove their access. They sign in on this same page and only see the sections you allow.</p></div></div>
+                        <form id="employee-form" class="admin-editor-card">
+                            <h2>Add an employee</h2>
+                            <div class="admin-field-grid">
+                                <label>Employee email<input id="employee-email" type="email" required></label>
+                                <label>Temporary password<input id="employee-temp" type="text" readonly></label>
+                            </div>
+                            <p class="admin-form-note">Give them the temporary password. They can change it in My account after signing in.</p>
+                            <div id="employee-permissions" class="admin-field-grid"></div>
+                            <div class="admin-form-actions"><button class="admin-primary" type="submit">Add employee</button></div>
+                            <p class="admin-login-message" id="employee-message" role="status"></p>
+                        </form>
+                        <div class="admin-editor-card"><h2>Current team</h2><div id="employee-list"></div></div>
                     </section>
                     <section class="admin-panel" id="account-panel" hidden>
                         <div class="admin-heading-row"><div><span class="admin-eyebrow">My account</span><h1>Your sign-in</h1><p>Change your password here any time. Only you know it — nobody else can see it.</p></div></div>
