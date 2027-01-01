@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#6B4E71">
     <title>Website Manager | Amanda Dech</title>
-    <link rel="stylesheet" href="upgrade.css">
+    <link rel="stylesheet" href="upgrade.css?v=glow-points-20270101">
     <link rel="stylesheet" href="admin.css?v=photo-sync-20261026">
 </head>
 <body class="ad-admin-body">
@@ -48,6 +48,7 @@
                     <button type="button" data-panel-target="testimonials-panel">Testimonials</button>
                     <button type="button" data-panel-target="contact-panel">Contact &amp; booking</button>
                     <button type="button" data-panel-target="launch-panel">Launch review</button>
+                    <button type="button" data-panel-target="rewards-panel">★ Glow Points</button>
                     <button type="button" data-panel-target="employees-panel">Employees</button>
                     <button type="button" data-panel-target="account-panel">My account</button>
                 </nav>
@@ -230,6 +231,40 @@
                             <div class="admin-safety-note"><strong>This is a publishing checklist, not legal certification.</strong> The Website Manager remains limited to public marketing content and does not replace the practice's medical-record, consent, privacy, or compliance procedures.</div>
                         </form>
                     </section>
+                    <section class="admin-panel" id="rewards-panel" hidden>
+                        <div class="admin-heading-row"><div><span class="admin-eyebrow">★ Glow Points</span><h1>Rewards members</h1><p>Glow Points accounts are free for everyone — no membership needed. Memberships (Glow $99/mo, Elite $179/mo) are an optional upgrade you set per member below. Points notes stay generic; never enter medical information here.</p></div></div>
+                        <form id="rewards-points-form" class="admin-editor-card">
+                            <h2>Add or redeem points</h2>
+                            <div class="admin-field-grid">
+                                <label>Member<select id="rewards-points-member" required></select></label>
+                                <label>Points<input id="rewards-points-amount" type="number" min="1" max="100000" required placeholder="e.g. 120"></label>
+                                <label>Action<select id="rewards-points-action"><option value="add">Add points</option><option value="redeem">Redeem points</option></select></label>
+                                <label>Note<select id="rewards-points-note"><option>Earned</option><option>Referral bonus</option><option>Birthday bonus</option><option>Welcome bonus</option><option>Adjustment</option></select></label>
+                            </div>
+                            <p class="admin-form-note">Earn rate: 1 point per $1. Redeem: 100 points = $10 off spa services. Double points in a member's birthday month and for membership holders.</p>
+                            <div class="admin-form-actions"><button class="admin-primary" type="submit">Save points</button></div>
+                        </form>
+                        <form id="rewards-package-form" class="admin-editor-card">
+                            <h2>Add a prepaid package</h2>
+                            <div class="admin-field-grid">
+                                <label>Member<select id="rewards-package-member" required></select></label>
+                                <label>Package name<input id="rewards-package-name" maxlength="80" required placeholder="e.g. Prepaid package — buy 3, 4th half off"></label>
+                                <label>Total sessions<input id="rewards-package-total" type="number" min="1" max="100" required></label>
+                                <label>Expires (optional)<input id="rewards-package-expires" type="date"></label>
+                            </div>
+                            <div class="admin-form-actions"><button class="admin-primary" type="submit">Add package</button></div>
+                        </form>
+                        <form id="rewards-special-form" class="admin-editor-card">
+                            <h2>Post a member special</h2>
+                            <div class="admin-field-grid">
+                                <label>Title<input id="rewards-special-title" maxlength="120" required placeholder="e.g. Double Glow Points this weekend"></label>
+                                <label>Details<input id="rewards-special-description" maxlength="500" placeholder="What members get"></label>
+                            </div>
+                            <div class="admin-form-actions"><button class="admin-primary" type="submit">Post special</button></div>
+                            <div id="rewards-specials-list"></div>
+                        </form>
+                        <div class="admin-editor-card"><h2>Members</h2><div id="rewards-member-list"></div></div>
+                    </section>
                     <section class="admin-panel" id="employees-panel" hidden>
                         <div class="admin-heading-row"><div><span class="admin-eyebrow">Employees</span><h1>Who can use this manager</h1><p>Add an employee, choose what they can control, or remove their access. They sign in on this same page and only see the sections you allow.</p></div></div>
                         <form id="employee-form" class="admin-editor-card">
@@ -342,6 +377,6 @@
     <script src="photo-crop-math.js"></script>
     <script src="photo-crop.js"></script>
     <script src="photo-upload.js"></script>
-    <script src="admin.js?v=photo-sync-20261026"></script>
+    <script src="admin.js?v=glow-points-20270101"></script>
 </body>
 </html>
